@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="ur" dir="ltr">
+<html lang="en" dir="ltr" translate="no" class="notranslate">
 <head>
 <meta charset="UTF-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#1565C0">
 <meta name="mobile-web-app-capable" content="yes">
@@ -9,9 +10,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="FGI Expense">
 <link rel="manifest" href="manifest.json">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<title>FGI Expense Manager v3</title>
+<link href="fonts/fonts.css" rel="stylesheet">
+<script src="lib/jspdf.umd.min.js"></script>
+<script src="lib/jspdf.plugin.autotable.min.js"></script>
+<title>FGI Expense Manager v4.1</title>
 <style>
 :root{--primary:#1565C0;--primary-light:#1976D2;--primary-dark:#0D47A1;--accent:#2196F3;--sky:#E3F2FD;--sky2:#BBDEFB;--white:#fff;--text-dark:#0D1B2A;--text-med:#2C3E6B;--text-light:#607D8B;--green:#2E7D32;--green-light:#E8F5E9;--red:#C62828;--red-light:#FFEBEE;--orange:#E65100;--orange-light:#FFF3E0;--shadow:0 4px 20px rgba(21,101,192,0.15);--shadow-lg:0 8px 40px rgba(21,101,192,0.22);--radius:16px;--radius-sm:10px}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -59,7 +61,8 @@ body{font-family:Poppins,sans-serif;background:linear-gradient(160deg,#E3F2FD 0%
 
 /* HEADER */
 .app-header{background:linear-gradient(135deg,var(--primary-dark) 0%,var(--primary) 60%,var(--primary-light) 100%);padding:14px 16px 18px;position:relative;overflow:hidden;}
-.app-header::before{content:'';position:absolute;width:180px;height:180px;background:rgba(255,255,255,0.06);border-radius:50%;top:-70px;right:-50px;}
+.app-header::before{content:'';position:absolute;width:180px;height:180px;background:rgba(255,255,255,0.06);border-radius:50%;top:-70px;right:-50px;pointer-events:none;z-index:0;}
+.header-top,.summary-row{position:relative;z-index:1;}
 .header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
 .header-logo{display:flex;align-items:center;gap:10px;}
 .header-logo .logo-box{width:40px;height:40px;background:rgba(255,255,255,0.2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;}
@@ -110,7 +113,7 @@ body{font-family:Poppins,sans-serif;background:linear-gradient(160deg,#E3F2FD 0%
 .save-btn:active{transform:scale(0.97);}
 
 /* TOAST */
-#toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--primary-dark);color:white;padding:12px 24px;border-radius:30px;font-size:13px;font-weight:500;z-index:9990;transition:transform .35s cubic-bezier(0.34,1.56,0.64,1);box-shadow:0 4px 20px rgba(0,0,0,0.25);white-space:nowrap;}
+#toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-200px);max-width:92vw;white-space:normal!important;text-align:center;background:var(--primary-dark);color:white;padding:12px 24px;border-radius:30px;font-size:13px;font-weight:500;z-index:9990;transition:transform .35s cubic-bezier(0.34,1.56,0.64,1);box-shadow:0 4px 20px rgba(0,0,0,0.25);white-space:nowrap;}
 #toast.show{transform:translateX(-50%) translateY(0);}
 
 /* REPORT */
@@ -189,9 +192,70 @@ tr:nth-child(even) td{background:#F8FBFF;}
   .print-page-break { page-break-before: always; }
   .no-print { display: none !important; }
 }
+/* ===== v4 ===== */
+.mc{background:white;border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:14px;border:1px solid var(--sky2);}
+.mc-head{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:700;color:var(--primary-dark);margin-bottom:10px;}
+.mc-head small{font-size:11px;color:var(--text-light);font-weight:500;}
+.mc-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.mc-box{border-radius:10px;padding:9px 6px;text-align:center;}
+.mc-box span{display:block;font-size:9.5px;text-transform:uppercase;color:var(--text-light);font-weight:600;}
+.mc-box b{font-size:13.5px;}
+.mc-box.in{background:var(--green-light);}.mc-box.in b{color:var(--green);}
+.mc-box.ex{background:var(--red-light);}.mc-box.ex b{color:var(--red);}
+.mc-note{font-size:11.5px;color:var(--text-light);margin-top:8px;}
+.mc-cats-title{font-size:12px;font-weight:700;color:var(--text-med);margin:12px 0 6px;}
+.mc-cat{margin-bottom:7px;}.mc-cat-top{display:flex;justify-content:space-between;font-size:12.5px;}.mc-cat-top b{color:var(--red);}
+.mc-bar{height:6px;background:#EEF4FF;border-radius:4px;overflow:hidden;margin-top:3px;}.mc-bar i{display:block;height:100%;background:#E57373;border-radius:4px;}
+.mc-bar i.in{background:#81C784;}
+#backupWarn{display:none;align-items:center;justify-content:space-between;gap:10px;background:#FFF8E1;border:1.5px solid #FFB300;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:12.5px;font-weight:600;color:#6D4C00;}
+#backupWarn button{background:#FF8F00;color:white;border:none;border-radius:8px;padding:8px 12px;font-weight:700;font-family:Poppins,sans-serif;cursor:pointer;white-space:nowrap;}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+.presets button{padding:6px 11px;border-radius:16px;border:1.5px solid var(--sky2);background:#F8FBFF;color:var(--primary-dark);font-size:11.5px;font-weight:600;font-family:Poppins,sans-serif;cursor:pointer;}
+.rpt-sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
+.rpt-sum div{border-radius:10px;padding:8px;text-align:center;}.rpt-sum span{display:block;font-size:10px;font-weight:600;color:var(--text-light);text-transform:uppercase;}
+.rpt-card{background:white;border-radius:var(--radius);padding:4px 14px;box-shadow:var(--shadow);border:1px solid var(--sky2);margin-bottom:10px;}
+.rr{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #EEF4FF;cursor:pointer;}
+.rr-l{min-width:0;flex:1;}.rr-t1{font-size:11px;color:var(--text-light);font-weight:600;}.rr-t2{font-size:14px;font-weight:700;color:var(--text-dark);margin-top:1px;word-break:break-word;}
+.rr-t3{font-size:11.5px;color:var(--text-med);margin-top:2px;word-break:break-word;}
+.rr-r{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:5px;}.rr-r b{font-size:14px;white-space:nowrap;}
+b.in,.in-c{color:var(--green);}b.ex,.ex-c{color:var(--red);}
+.rr-btns{display:flex;gap:4px;}.rr-btns button{background:#E3F2FD;border:none;border-radius:6px;padding:4px 7px;font-size:11px;cursor:pointer;}.rr-btns button.del{background:#FFEBEE;}
+.rr-tot{display:flex;justify-content:space-between;padding:10px 0;font-weight:800;color:var(--primary-dark);font-size:13.5px;border-top:1px solid var(--sky2);}
+.rpt-sub{font-size:13px;font-weight:700;color:var(--primary-dark);margin:6px 0;}
+.gr{padding:8px 0;border-bottom:1px solid #EEF4FF;}.gr-top{display:flex;justify-content:space-between;font-size:13px;font-weight:600;}.gr-top small{color:var(--text-light);font-weight:500;}
+.gr-pc{font-size:10.5px;color:var(--text-light);text-align:right;}
+.clip{color:#00796B;font-weight:700;cursor:pointer;}
+.ph-thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;}
+.ph-th{position:relative;width:74px;height:74px;border-radius:10px;overflow:hidden;border:1px solid var(--sky2);background:#fff;}
+.ph-th img{width:100%;height:100%;object-fit:cover;display:block;cursor:pointer;}
+.ph-th button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:none;background:rgba(200,30,30,.9);color:#fff;font-weight:900;font-size:12px;line-height:22px;padding:0;cursor:pointer;}
+.ph-add{background:white;border:1.5px dashed var(--primary);color:var(--primary);border-radius:10px;padding:8px 12px;font-weight:700;font-size:12.5px;font-family:Poppins,sans-serif;cursor:pointer;}
+#ph-viewer,#pdf-pv{position:fixed;inset:0;z-index:9996;display:none;flex-direction:column;}
+#ph-viewer{background:#111;}#pdf-pv{background:#3a4250;}
+.pv-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--primary-dark);color:#fff;padding:10px 14px;}
+.pv-title{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.pv-sub{font-size:11px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pv-x{background:rgba(255,255,255,.15);border:none;color:#fff;font-size:18px;border-radius:8px;width:40px;height:40px;cursor:pointer;flex:none;}
+.pv-zoom{display:flex;align-items:center;justify-content:center;gap:10px;background:#2c333f;padding:6px;color:#fff;font-weight:700;font-size:13px;}
+.pv-zoom button,.phv-nav button{background:#fff;border:none;border-radius:8px;padding:7px 12px;font-weight:700;font-family:Poppins,sans-serif;cursor:pointer;}
+#pv-pages{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 8px;}
+.pv-page{display:block;margin:0 auto 12px;background:#fff;box-shadow:0 3px 14px rgba(0,0,0,.45);}
+.pv-load{color:#fff;text-align:center;padding:40px 16px;font-weight:700;}
+.pv-actions{display:flex;gap:8px;padding:10px;background:#fff;}
+.pv-actions button{flex:1;padding:12px;border:none;border-radius:10px;font-weight:700;font-family:Poppins,sans-serif;font-size:13px;cursor:pointer;}
+#phv-img-wrap{flex:1;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:8px;}
+#phv-img{max-width:100%;height:auto;display:block;margin:auto;background:#fff;}#phv-img.zoom{max-width:none;width:240%;}
+.phv-nav{display:flex;gap:8px;padding:10px;background:#1d2733;}.phv-nav button{flex:1;}
+.phv-nav button:disabled{opacity:.4;}
+.dupb{display:inline-block;font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:8px;background:#ECEFF1;color:#546E7A;vertical-align:middle;}
+.dupb.x{background:#FFE0B2;color:#BF360C;}
+.gr.tap{cursor:pointer;}.gr.tap:active{background:#F3F8FF;}
+.rpt-sub small{font-weight:500;color:var(--text-light);font-size:10.5px;}
+.cat-head{display:flex;align-items:center;gap:10px;background:white;border:1px solid var(--sky2);border-radius:12px;padding:10px 12px;margin-bottom:10px;box-shadow:var(--shadow);}
+.cat-head button{background:var(--sky);color:var(--primary-dark);border:none;border-radius:8px;padding:7px 10px;font-weight:700;font-family:Poppins,sans-serif;font-size:12px;cursor:pointer;white-space:nowrap;}
+.cat-head b{display:block;font-size:15px;color:var(--primary-dark);}.cat-head span{font-size:11px;color:var(--text-light);}
 </style>
 </head>
-<body>
+<body translate="no" class="notranslate">
 
 <!-- ============ PIN LOCK SCREEN ============ -->
 <div id="lock-screen">
@@ -223,6 +287,7 @@ tr:nth-child(even) td{background:#F8FBFF;}
     </div>
     <div class="pin-error" id="pin-error"></div>
     <div class="pin-link" onclick="startChangePin()">🔑 PIN Change Karein</div>
+    <div class="pin-link2" onclick="cancelPinChange()" style="display:none" id="pinCancel"></div>
     <div class="pin-link2" onclick="showForgotPin()">🔓 PIN Bhool Gaye?</div>
   </div>
 
@@ -265,7 +330,7 @@ tr:nth-child(even) td{background:#F8FBFF;}
         <div class="logo-box">💼</div>
         <div class="header-logo-text">
           <div class="brand">FGI</div>
-          <div class="sub">Expense Manager v3</div>
+          <div class="sub">Expense Manager v4.1</div>
         </div>
       </div>
       <div class="header-right">
@@ -274,8 +339,8 @@ tr:nth-child(even) td{background:#F8FBFF;}
       </div>
     </div>
     <div class="summary-row">
-      <div class="sum-card income"><div class="label">Income</div><div class="amount" id="headerIncome">Rs0</div></div>
-      <div class="sum-card expense"><div class="label">Expense</div><div class="amount" id="headerExpense">Rs0</div></div>
+      <div class="sum-card income"><div class="label">Kul Income</div><div class="amount" id="headerIncome">Rs0</div></div>
+      <div class="sum-card expense"><div class="label">Kul Expense</div><div class="amount" id="headerExpense">Rs0</div></div>
       <div class="sum-card balance"><div class="label">Balance</div><div class="amount" id="headerBalance">Rs0</div></div>
     </div>
   </div>
@@ -288,9 +353,11 @@ tr:nth-child(even) td{background:#F8FBFF;}
         <button class="save-btn" style="border-radius:var(--radius);padding:16px;flex-direction:column;gap:5px;font-size:13px;background:linear-gradient(135deg,#1B5E20,#2E7D32)" onclick="switchPage('pageIncome',document.getElementById('navIncome'))"><span style="font-size:26px">💰</span>Add Income</button>
         <button class="save-btn" style="border-radius:var(--radius);padding:16px;flex-direction:column;gap:5px;font-size:13px;background:linear-gradient(135deg,#B71C1C,#C62828)" onclick="switchPage('pageExpense',document.getElementById('navExpense'))"><span style="font-size:26px">💸</span>Add Expense</button>
       </div>
+      <div id="backupWarn"></div>
+      <div class="mc" id="monthCard"></div>
       <div class="form-card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <span style="font-size:14px;font-weight:700;color:var(--primary-dark)">Recent Transactions</span>
+          <span style="font-size:14px;font-weight:700;color:var(--primary-dark)">Recent Transactions <small style="font-weight:500;color:var(--text-light);font-size:10.5px">(tap = edit)</small></span>
           <span style="font-size:11px;color:var(--accent);cursor:pointer;font-weight:600" onclick="switchPage('pageReport',document.getElementById('navReport'))">View All</span>
         </div>
         <div id="recentList"><div class="empty-state"><div class="empty-icon">📋</div><p>Abhi koi entry nahi hai</p></div></div>
@@ -302,17 +369,19 @@ tr:nth-child(even) td{background:#F8FBFF;}
       <div class="section-title"><div class="icon-badge">💰</div>Add Income</div>
       <div class="form-card">
         <div class="form-group"><label class="form-label">📅 Date</label><input type="date" class="form-input" id="incDate"/></div>
-        <div class="form-group"><label class="form-label">👤 Customer Name</label><input type="text" class="form-input" id="incCustomer" placeholder="Customer ka naam..."/></div>
+        <div class="form-group"><label class="form-label">👤 Customer Name</label><input type="text" class="form-input" id="incCustomer" list="custList" autocomplete="off" placeholder="Customer ka naam..."/><datalist id="custList"></datalist></div>
         <div class="form-group"><label class="form-label">💵 Amount (PKR)</label><input type="number" class="form-input" id="incAmount" placeholder="0.00" inputmode="decimal"/></div>
         <div class="form-group">
           <label class="form-label">💳 Payment Method</label>
           <div class="chips-row" id="paymentChips">
-            <div class="chip selected" onclick="selectChip(this,'payment')">💵 Cash</div>
-            <div class="chip" onclick="selectChip(this,'payment')">📱 Online</div>
-            <div class="chip" onclick="selectChip(this,'payment')">🔵 Easypaisa</div>
-            <div class="chip" onclick="selectChip(this,'payment')">🟡 JazzCash</div>
+            <div class="chip selected" onclick="selectChip(this)">💵 Cash</div>
+            <div class="chip" onclick="selectChip(this)">📱 Online</div>
+            <div class="chip" onclick="selectChip(this)">🔵 Easypaisa</div>
+            <div class="chip" onclick="selectChip(this)">🟡 JazzCash</div>
+            <div class="chip" onclick="selectChip(this)">🧾 Cheque</div>
           </div>
         </div>
+        <div class="form-group"><label class="form-label">🏷️ Income Category (optional)</label><div class="cat-select-row"><select class="form-select" id="incCategory"><option value="">-- Category (optional) --</option></select><button class="add-cat-btn" style="background:var(--green)" onclick="openAddCat('income')">+</button></div></div>
         <div class="form-group"><label class="form-label">📝 Remarks (Optional)</label><textarea class="form-textarea" id="incRemarks" placeholder="Koi note..."></textarea></div>
         <button class="save-btn" onclick="saveIncome()">💾 Save Income Entry</button>
       </div>
@@ -328,10 +397,22 @@ tr:nth-child(even) td{background:#F8FBFF;}
           <label class="form-label">🏷️ Expense Category</label>
           <div class="cat-select-row">
             <select class="form-select" id="expCategory"><option value="">-- Category --</option></select>
-            <button class="add-cat-btn" onclick="openAddCat()">+</button>
+            <button class="add-cat-btn" onclick="openAddCat('expense')">+</button>
           </div>
         </div>
+        <div class="form-group">
+          <label class="form-label">💳 Kaise diya</label>
+          <div class="chips-row" id="expMethodChips">
+            <div class="chip selected" onclick="selectChip(this)">💵 Cash</div>
+            <div class="chip" onclick="selectChip(this)">📱 Online</div>
+            <div class="chip" onclick="selectChip(this)">🔵 Easypaisa</div>
+            <div class="chip" onclick="selectChip(this)">🟡 JazzCash</div>
+            <div class="chip" onclick="selectChip(this)">🧾 Cheque</div>
+          </div>
+        </div>
+        <div class="form-group"><label class="form-label">👤 Kis ko diya (optional)</label><input type="text" class="form-input" id="expPaidTo" list="paidToList" autocomplete="off" placeholder="Dukaan / banda ka naam..."/><datalist id="paidToList"></datalist></div>
         <div class="form-group"><label class="form-label">📝 Remarks</label><textarea class="form-textarea" id="expRemarks" placeholder="Kharche ki detail..."></textarea></div>
+        <div class="form-group"><label class="form-label">📎 Bill / raseed photo (optional, max 3)</label><div class="ph-thumbs" id="phThumbs"></div><button type="button" class="ph-add" onclick="phPick('new')">📷 Photo lagayein</button></div>
         <button class="save-btn" style="background:linear-gradient(135deg,#B71C1C,#C62828);" onclick="saveExpense()">💾 Save Expense Entry</button>
       </div>
     </div>
@@ -340,32 +421,35 @@ tr:nth-child(even) td{background:#F8FBFF;}
     <div class="page" id="pageReport">
       <div class="section-title"><div class="icon-badge">📊</div>Reports</div>
       <div class="form-card" style="padding:14px;">
-        <div style="font-size:12px;font-weight:600;color:var(--text-med);margin-bottom:8px;">📅 Date Filter</div>
-        <div class="date-filter-row">
-          <div><label class="form-label">From</label><input type="date" class="form-input" id="filterFrom"/></div>
-          <div><label class="form-label">To</label><input type="date" class="form-input" id="filterTo"/></div>
+        <div class="presets">
+          <button onclick="rptPreset('today')">Aaj</button><button onclick="rptPreset('yday')">Kal</button><button onclick="rptPreset('week')">Is hafte</button>
+          <button onclick="rptPreset('month')">Is mahine</button><button onclick="rptPreset('pmonth')">Pichla mahina</button><button onclick="rptPreset('all')">Sab</button>
         </div>
-        <button class="save-btn" style="padding:11px;font-size:13px" onclick="applyFilter()">🔍 Filter Apply</button>
+        <div class="date-filter-row">
+          <div><label class="form-label">From</label><input type="date" class="form-input" id="filterFrom" onchange="loadReport()"/></div>
+          <div><label class="form-label">To</label><input type="date" class="form-input" id="filterTo" onchange="loadReport()"/></div>
+        </div>
+        <input type="search" class="form-input" id="rptSearch" placeholder="🔍 Naam / category / remarks dhoondein..." oninput="loadReport()">
       </div>
       <div class="report-tabs">
-        <div class="report-tab active" onclick="showReportTab(this,'income')">💰 Income</div>
+        <div class="report-tab active" onclick="showReportTab(this,'combined')">📊 Sab</div>
+        <div class="report-tab" onclick="showReportTab(this,'income')">💰 Income</div>
         <div class="report-tab" onclick="showReportTab(this,'expense')">💸 Expense</div>
-        <div class="report-tab" onclick="showReportTab(this,'combined')">📊 Combined</div>
+        <div class="report-tab" onclick="showReportTab(this,'category')">🏷️ Category</div>
+        <div class="report-tab" onclick="showReportTab(this,'customer')">👤 Customer</div>
+        <div class="report-tab" onclick="showReportTab(this,'method')">💳 Cash/Online</div>
       </div>
+      <div style="font-size:12px;font-weight:700;color:var(--primary-dark);margin:0 2px 6px;" id="rptRangeLbl"></div>
+      <div class="rpt-sum"><div style="background:var(--green-light)"><span>Income</span><b class="in" id="rptSumIn">Rs 0</b></div><div style="background:var(--red-light)"><span>Expense</span><b class="ex" id="rptSumEx">Rs 0</b></div></div>
       <div class="balance-card" id="balanceCard">
         <div><div class="bal-label">Net Balance (Income - Expense)</div><div class="bal-amount" id="balanceAmt">Rs 0</div></div>
         <div style="font-size:36px;opacity:0.3">⚖️</div>
       </div>
+      <div class="report-action-row" style="margin:0 0 12px;">
+        <button class="action-btn download" onclick="printReport()">📄 PDF (pehle dekhein)</button>
+        <button class="action-btn img-dl" onclick="downloadReportImage()">🖼️ HD Image</button>
+      </div>
       <div id="reportTableArea"></div>
-      <div class="report-action-row">
-        <button class="action-btn download" onclick="printReport()">🖨️ Print / Save PDF</button>
-        <button class="action-btn img-dl" onclick="downloadReportImage()">🖼️ Save Image</button>
-      </div>
-      <div class="report-action-row" style="margin-top:8px;">
-        <button class="action-btn export" onclick="exportData()">📤 Export JSON</button>
-        <button class="action-btn import" onclick="document.getElementById('importFile').click()">📥 Import JSON</button>
-        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)"/>
-      </div>
     </div>
 
     <!-- SETTINGS -->
@@ -373,9 +457,9 @@ tr:nth-child(even) td{background:#F8FBFF;}
       <div class="section-title"><div class="icon-badge">⚙️</div>Settings</div>
       <div class="form-card">
         <div style="font-size:14px;font-weight:700;color:var(--primary-dark);margin-bottom:12px;">🔐 PIN Settings</div>
-        <div class="settings-item" style="box-shadow:none;border:1px dashed var(--sky2);margin-bottom:8px;" onclick="startChangePin();showLockScreen();">
+        <div class="settings-item" style="box-shadow:none;border:1px dashed var(--sky2);margin-bottom:8px;" onclick="changePinFromSettings()">
           <div class="settings-icon" style="background:#E3F2FD;">✏️</div>
-          <div class="settings-text"><div class="title">PIN Change Karein</div><div class="desc">4-digit naya PIN set karein</div></div>
+          <div class="settings-text"><div class="title">PIN Change Karein</div><div class="desc">Pehle purana PIN, phir naya 4-digit PIN</div></div>
           <span style="color:var(--text-light);">›</span>
         </div>
         <div class="settings-item" style="box-shadow:none;border:1px dashed var(--sky2);" onclick="openModal('modalSecretQ')">
@@ -390,9 +474,17 @@ tr:nth-child(even) td{background:#F8FBFF;}
           <button class="save-btn" style="flex:1;padding:12px;font-size:13px;background:linear-gradient(135deg,#1B5E20,#2E7D32);" onclick="exportData()">📤 Export Backup</button>
           <button class="save-btn" style="flex:1;padding:12px;font-size:13px;" onclick="document.getElementById('importFile').click()">📥 Import Backup</button>
         </div>
-        <div id="importMsg" style="font-size:12px;font-weight:700;margin-top:8px;min-height:14px;"></div>
+        <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importData(event)"/>
+        <div id="backupInfo" style="font-size:12px;color:var(--text-med);margin-top:10px;line-height:1.7;"></div>
+        <div id="importMsg" style="font-size:12px;font-weight:700;margin-top:6px;min-height:14px;"></div>
+        <div style="font-size:11px;color:var(--text-light);margin-top:4px;">File ka naam: <b>Expense_FGI_Backup_tareekh.json</b> — Downloads mein "Expense" se dhoondein.</div>
       </div>
-      <div class="settings-item" onclick="manageCats()">
+      <div class="settings-item" onclick="manageCats('income')">
+        <div class="settings-icon" style="background:#E8F5E9;">🏷️</div>
+        <div class="settings-text"><div class="title">Income Categories</div><div class="desc">Sale / Advance / Loan wapsi ... manage karein</div></div>
+        <span style="color:var(--text-light);">›</span>
+      </div>
+      <div class="settings-item" onclick="manageCats('expense')">
         <div class="settings-icon" style="background:#FFF8E1;">🏷️</div>
         <div class="settings-text"><div class="title">Expense Categories</div><div class="desc">Categories manage karein</div></div>
         <span style="color:var(--text-light);">›</span>
@@ -402,17 +494,18 @@ tr:nth-child(even) td{background:#F8FBFF;}
         <div id="db-status" style="font-size:12px;color:var(--text-light);line-height:1.8;">
           ✅ <b>IndexedDB</b> — Permanent storage<br>
           ✅ <b>No Google, No Cloud</b> — 100% offline<br>
-          ✅ <b>Data kabhi delete nahi hoga</b>
+          ✅ <b>Fonts aur libraries app ke andar</b> — internet ke baghair PDF / Image<br>
+          ⏱️ App 5 minute background mein rahe to khud lock
         </div>
       </div>
       <div class="settings-item" style="border-color:#FFCDD2;" onclick="confirmClearData()">
         <div class="settings-icon" style="background:#FFEBEE;">🗑️</div>
-        <div class="settings-text"><div class="title" style="color:var(--red)">Clear All Data</div><div class="desc">Sab entries delete karein</div></div>
+        <div class="settings-text"><div class="title" style="color:var(--red)">Clear All Data</div><div class="desc">PIN zaroori — pehle copy mehfooz hoti hai</div></div>
         <span style="color:var(--red);">›</span>
       </div>
       <div style="text-align:center;margin-top:24px;color:var(--text-light);font-size:11px;">
         <div style="font-size:26px;margin-bottom:6px;">💼</div>
-        <strong>FGI Daily Expense Manager v3</strong><br>
+        <strong>FGI Daily Expense Manager v4.1</strong><br>
         Faisal Goraya Industry, Ali Pur Chattha<br>
         ✅ 100% Offline · IndexedDB · PIN Lock
       </div>
@@ -432,7 +525,7 @@ tr:nth-child(even) td{background:#F8FBFF;}
 <!-- MODALS -->
 <div class="modal-overlay" id="modalAddCat">
   <div class="modal-box">
-    <div class="modal-title">🏷️ New Category</div>
+    <div class="modal-title" id="addCatTitle">🏷️ New Category</div>
     <input type="text" class="form-input" id="newCatInput" placeholder="e.g. Petrol, Bijli, Dawa..."/>
     <div class="modal-actions">
       <button class="modal-btn cancel" onclick="closeModal('modalAddCat')">Cancel</button>
@@ -479,7 +572,7 @@ tr:nth-child(even) td{background:#F8FBFF;}
 
 <div class="modal-overlay" id="modalManageCats">
   <div class="modal-box">
-    <div class="modal-title">🏷️ Expense Categories</div>
+    <div class="modal-title" id="manageCatTitle">🏷️ Expense Categories</div>
     <div id="catList" style="max-height:260px;overflow-y:auto;margin-bottom:14px;"></div>
     <div style="display:flex;gap:8px;">
       <input type="text" class="form-input" id="manageCatInput" placeholder="Nai category..."/>
@@ -497,42 +590,68 @@ tr:nth-child(even) td{background:#F8FBFF;}
     <input type="hidden" id="editEntryId"/><input type="hidden" id="editEntryType"/>
     <div class="form-group"><label class="form-label">📅 Date</label><input type="date" class="form-input" id="editDate"/></div>
     <div class="form-group" id="editCustomerGroup"><label class="form-label">👤 Customer</label><input type="text" class="form-input" id="editCustomer"/></div>
+    <div class="form-group" id="editIncCatGroup" style="display:none"><label class="form-label">🏷️ Income Category</label><select class="form-select" id="editIncCategory"></select></div>
     <div class="form-group" id="editCategoryGroup" style="display:none"><label class="form-label">🏷️ Category</label><select class="form-select" id="editCategory"></select></div>
     <div class="form-group"><label class="form-label">💵 Amount</label><input type="number" class="form-input" id="editAmount" inputmode="decimal"/></div>
     <div class="form-group" id="editMethodGroup">
       <label class="form-label">💳 Method</label>
       <div class="chips-row" id="editPaymentChips">
-        <div class="chip" onclick="selectChip(this,'editPayment')">💵 Cash</div>
-        <div class="chip" onclick="selectChip(this,'editPayment')">📱 Online</div>
-        <div class="chip" onclick="selectChip(this,'editPayment')">🔵 Easypaisa</div>
-        <div class="chip" onclick="selectChip(this,'editPayment')">🟡 JazzCash</div>
+        <div class="chip" onclick="selectChip(this)">💵 Cash</div>
+            <div class="chip" onclick="selectChip(this)">📱 Online</div>
+            <div class="chip" onclick="selectChip(this)">🔵 Easypaisa</div>
+            <div class="chip" onclick="selectChip(this)">🟡 JazzCash</div>
+            <div class="chip" onclick="selectChip(this)">🧾 Cheque</div>
       </div>
     </div>
+    <div class="form-group" id="editPaidToGroup" style="display:none"><label class="form-label">👤 Kis ko diya</label><input type="text" class="form-input" id="editPaidTo" list="paidToList" autocomplete="off"/></div>
     <div class="form-group"><label class="form-label">📝 Remarks</label><textarea class="form-textarea" id="editRemarks"></textarea></div>
+    <div class="form-group" id="editPhotoGroup" style="display:none"><label class="form-label">📎 Bill photo</label><div class="ph-thumbs" id="editPhThumbs"></div><button type="button" class="ph-add" onclick="phPick('edit')">📷 Photo lagayein</button></div>
     <div class="modal-actions">
       <button class="modal-btn cancel" onclick="closeModal('modalEditEntry')">Cancel</button>
       <button class="modal-btn confirm" onclick="saveEditEntry()">💾 Save</button>
     </div>
+    <button class="modal-btn" style="width:100%;margin-top:10px;background:#FFEBEE;color:var(--red);" onclick="deleteEntry(document.getElementById('editEntryType').value,parseInt(document.getElementById('editEntryId').value))">🗑️ Yeh entry delete karein</button>
   </div>
 </div>
 
-<canvas id="reportCanvas" style="display:none;"></canvas>
+<div class="modal-overlay" id="modalClear">
+  <div class="modal-box">
+    <div class="modal-title" style="color:var(--red)">⚠️ Sab Data Delete Karein?</div>
+    <p style="font-size:13px;color:var(--text-med);margin-bottom:10px;">Saari income, expense aur photos delete ho jayengi. Pakka karne ke liye apna <b>PIN</b> likhein. (Ek copy Settings mein "wapas" ke liye mehfooz rahegi.)</p>
+    <input type="password" inputmode="numeric" maxlength="4" class="form-input" id="clearPin" placeholder="PIN"/>
+    <div id="clearErr" style="color:var(--red);font-size:12px;font-weight:700;min-height:16px;margin-top:6px;"></div>
+    <div class="modal-actions">
+      <button class="modal-btn cancel" onclick="closeModal('modalClear')">Cancel</button>
+      <button class="modal-btn confirm" style="background:var(--red);" onclick="doClearData()">Delete All</button>
+    </div>
+  </div>
+</div>
+<input type="file" id="phFile" accept="image/*" style="display:none" onchange="phPicked(this)">
+<div id="ph-viewer"><div class="pv-bar"><div style="min-width:0"><div class="pv-title" id="phv-title"></div><div class="pv-sub" id="phv-sub"></div></div><button class="pv-x" onclick="phClose()">✖</button></div>
+  <div id="phv-img-wrap"><img id="phv-img" alt="Bill photo" onclick="this.classList.toggle('zoom')"></div>
+  <div class="phv-nav"><button id="phv-prev" onclick="phStep(-1)">◀ Pichli</button><button onclick="document.getElementById('phv-img').classList.toggle('zoom')">🔍 Zoom</button><button id="phv-next" onclick="phStep(1)">Agli ▶</button></div></div>
+<div id="pdf-pv"><div class="pv-bar"><div style="min-width:0"><div class="pv-title" id="pv-title"></div><div class="pv-sub" id="pv-sub"></div></div><button class="pv-x" onclick="closePdfPv()">✖</button></div>
+  <div class="pv-zoom"><button onclick="pvZoom(-1)">➖ Chota</button><span id="pv-z">100%</span><button onclick="pvZoom(1)">➕ Bara</button></div>
+  <div id="pv-pages"></div>
+  <div class="pv-actions"><button style="background:var(--primary);color:#fff" onclick="pvAction('download')">📥 Download</button><button style="background:var(--green);color:#fff" onclick="pvAction('share')">📤 Share / WhatsApp</button><button style="background:#eceff1" onclick="closePdfPv()">✖ Band</button></div></div>
 
 <script>
 // ============================================================
-//  IndexedDB CORE
+//  FGI Expense Manager v4 — 100% offline (IndexedDB)
 // ============================================================
+const APP_VER='v4.1';
 let db;
-const DB_NAME='FGI_ExpenseDB', DB_VER=1;
+const DB_NAME='FGI_ExpenseDB', DB_VER=2;   // v2: 'photos' store (purana data waisa hi)
 
 function initDB(){
   return new Promise((res,rej)=>{
     const req=indexedDB.open(DB_NAME,DB_VER);
     req.onupgradeneeded=e=>{
-      db=e.target.result;
-      if(!db.objectStoreNames.contains('income')){const s=db.createObjectStore('income',{keyPath:'id',autoIncrement:true});s.createIndex('date','date')}
-      if(!db.objectStoreNames.contains('expense')){const s2=db.createObjectStore('expense',{keyPath:'id',autoIncrement:true});s2.createIndex('date','date')}
-      if(!db.objectStoreNames.contains('settings')){db.createObjectStore('settings',{keyPath:'key'})}
+      const d=e.target.result;
+      if(!d.objectStoreNames.contains('income')){const s=d.createObjectStore('income',{keyPath:'id',autoIncrement:true});s.createIndex('date','date')}
+      if(!d.objectStoreNames.contains('expense')){const s2=d.createObjectStore('expense',{keyPath:'id',autoIncrement:true});s2.createIndex('date','date')}
+      if(!d.objectStoreNames.contains('settings')){d.createObjectStore('settings',{keyPath:'key'})}
+      if(!d.objectStoreNames.contains('photos')){const s3=d.createObjectStore('photos',{keyPath:'id'});s3.createIndex('exp','expId')}
     };
     req.onsuccess=e=>{db=e.target.result;res()};
     req.onerror=()=>rej(req.error);
@@ -543,717 +662,693 @@ const dbAdd=(store,data)=>new Promise((res,rej)=>{const tx=db.transaction(store,
 const dbGetAll=(store)=>new Promise((res,rej)=>{const tx=db.transaction(store,'readonly');const req=tx.objectStore(store).getAll();req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error)});
 const dbGet=(store,key)=>new Promise((res,rej)=>{const tx=db.transaction(store,'readonly');const req=tx.objectStore(store).get(key);req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error)});
 const dbDelete=(store,key)=>new Promise((res,rej)=>{const tx=db.transaction(store,'readwrite');const req=tx.objectStore(store).delete(key);req.onsuccess=()=>res();req.onerror=()=>rej(req.error)});
-const dbClear=(store)=>new Promise((res,rej)=>{const tx=db.transaction(store,'readwrite');const req=tx.objectStore(store).clear();req.onsuccess=()=>res();req.onerror=()=>rej(req.error)});
+// Kai stores ek hi transaction mein — ya sab hoga ya kuch nahi (data aadha nahi mitega)
+function dbAtomic(stores,fn){return new Promise((res,rej)=>{const tx=db.transaction(stores,'readwrite');try{fn(tx);}catch(e){try{tx.abort();}catch(_){}rej(e);return;}
+  tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error||new Error('cancel'));});}
 
-const getSetting=async key=>{const r=await dbGet('settings',key);return r?r.value:null};
+const getSetting=async key=>{await DBREADY;const r=await dbGet('settings',key);return r?r.value:null};
 const setSetting=(key,value)=>dbPut('settings',{key,value});
 
-// ============================================================
-//  LOCK SCREEN HELPERS  ← FIX YAHAN HAI
-// ============================================================
-function showLockScreen(){
-  const ls = document.getElementById('lock-screen');
-  // Pehle sab inline styles hata do taake CSS override na ho
-  ls.removeAttribute('style');
-  // Ab force display:flex with full coverage
-  ls.style.cssText = [
-    'display:flex',
-    'flex-direction:column',
-    'align-items:center',
-    'justify-content:center',
-    'position:fixed',
-    'inset:0',
-    'top:0',
-    'left:0',
-    'right:0',
-    'bottom:0',
-    'z-index:9999',
-    'background:linear-gradient(160deg,#0D47A1 0%,#1565C0 50%,#1976D2 100%)',
-    'gap:14px',
-    'padding:24px',
-    'overflow-y:auto',
-    'visibility:visible',
-    'opacity:1'
-  ].join(';');
-}
-
-function hideLockScreen(){
-  const ls = document.getElementById('lock-screen');
-  ls.style.display = 'none';
-  ls.style.visibility = 'hidden';
-}
+// ---------- utils ----------
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function fmt(n){n=+n;if(isNaN(n))return'0';return n.toLocaleString('en-PK',{minimumFractionDigits:0,maximumFractionDigits:0});}
+// Pakistan ka local din (pehle UTC lagta tha — raat 12 se 5 baje tak kal ki tareekh aati thi)
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function todayStr(){return ymd(new Date());}
+function formatDate(s){if(!s)return'—';const[y,m,d]=s.split('-');return`${d}/${m}/${y.slice(2)}`;}
+function fullDate(s){if(!s)return'';const[y,m,d]=s.split('-');return`${d}-${m}-${y}`;}
+function stamp(){const n=new Date();return String(n.getDate()).padStart(2,'0')+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+n.getFullYear();}
+function cleanMethod(m){return String(m||'').replace(/^[^A-Za-z]+/,'').trim();}   // "📱 Online" -> "Online"
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function monthLabel(ym){const[y,m]=ym.split('-');return MONTHS[+m-1]+' '+y;}
 
 // ============================================================
-//  PIN — IndexedDB
+//  LOCK SCREEN
 // ============================================================
-async function getPin(){
-  const p=await getSetting('pin');
-  return p||localStorage.getItem('fgi_exp_pin')||'1234';
-}
-async function savePin(pin){
-  await setSetting('pin',pin);
-  try{localStorage.setItem('fgi_exp_pin',pin);}catch(e){}
-}
+function showLockScreen(){const ls=document.getElementById('lock-screen');ls.style.display='flex';ls.style.visibility='visible';}
+function hideLockScreen(){const ls=document.getElementById('lock-screen');ls.style.display='none';ls.style.visibility='hidden';}
+async function getPin(){const p=await getSetting('pin');return p||localStorage.getItem('fgi_exp_pin')||'1234';}
+async function savePin(pin){await setSetting('pin',pin);try{localStorage.setItem('fgi_exp_pin',pin);}catch(e){}}
 
-// ============================================================
-//  SECRET QUESTION
-// ============================================================
-async function saveSecretQData(q,a){
-  const data=JSON.stringify({q,a:a.toLowerCase().trim()});
-  await setSetting('secret_q',data);
-  try{localStorage.setItem('fgi_exp_secret_q',data);}catch(e){}
-}
-async function loadSecretQData(){
-  const raw=await getSetting('secret_q')||localStorage.getItem('fgi_exp_secret_q');
-  if(!raw)return null;
-  try{return JSON.parse(raw);}catch(e){return null;}
-}
+// ---- secret question ----
+function normAns(a){return String(a||'').toLowerCase().replace(/\s+/g,' ').trim();}
+async function saveSecretQData(q,a){const data=JSON.stringify({q,a:normAns(a)});await setSetting('secret_q',data);try{localStorage.setItem('fgi_exp_secret_q',data);}catch(e){}}
+async function loadSecretQData(){const raw=await getSetting('secret_q')||localStorage.getItem('fgi_exp_secret_q');if(!raw)return null;try{return JSON.parse(raw);}catch(e){return null;}}
 async function saveSecretQ(){
-  const q=document.getElementById('sqSelect').value;
-  const a=document.getElementById('sqAnswer').value.trim();
+  const q=document.getElementById('sqSelect').value;const a=document.getElementById('sqAnswer').value.trim();
   if(!q){showToast('⚠️ Sawaal chunein!');return;}
   if(!a||a.length<2){showToast('⚠️ Jawab likhein!');return;}
-  await saveSecretQData(q,a);
-  closeModal('modalSecretQ');
-  document.getElementById('sqAnswer').value='';
-  showToast('✅ Secret question save ho gaya!');
-  updateSQStatus();
+  await saveSecretQData(q,a);closeModal('modalSecretQ');document.getElementById('sqAnswer').value='';
+  showToast('✅ Secret question save ho gaya!');updateSQStatus();
 }
-async function updateSQStatus(){
-  const d=await loadSecretQData();
-  const el=document.getElementById('sqStatusDesc');
-  if(el)el.innerHTML=d?'✅ Set hai — <b>'+d.q+'</b>':'⚠️ Abhi set nahi';
-}
+async function updateSQStatus(){const d=await loadSecretQData();const el=document.getElementById('sqStatusDesc');if(el)el.innerHTML=d?'✅ Set hai — <b>'+esc(d.q)+'</b>':'⚠️ Abhi set nahi';}
 
-// ============================================================
-//  PIN LOGIC
-// ============================================================
+// ---- PIN ----
+// modes: enter | verify-old (PIN badalne se pehle purana PIN) | set-new | confirm-new
 let pinBuf='',pinMode='enter',newPinTmp='';
-
-// ============================================================
-//  LOCK APP  ← FIX YAHAN HAI
-// ============================================================
+function pinLabel(t){document.getElementById('pin-mode-label').textContent=t;}
+function pinErr(t,ok){const e=document.getElementById('pin-error');e.style.color=ok?'#7dffbc':'#FF8A80';e.textContent=t||'';}
 function lockApp(){
-  pinBuf='';
-  pinMode='enter';
-  newPinTmp='';
-  document.getElementById('pin-mode-label').textContent='ENTER PIN';
-  document.getElementById('pin-error').textContent='';
-  document.getElementById('pin-error').style.color='#FF8A80';
-  updDots();
-  document.getElementById('forgot-pin-section').style.display='none';
-  document.getElementById('pin-entry-ui').style.display='flex';
-  // App completely hide karo pehle
-  const appEl = document.getElementById('app');
-  appEl.classList.remove('visible');
-  appEl.style.cssText = 'display:none !important; visibility:hidden;';
-  // Ab lock screen dikhao
-  showLockScreen();
+  document.getElementById('pinCancel').style.display='none';pinBuf='';pinMode='enter';newPinTmp='';pinLabel('ENTER PIN');pinErr('');updDots();
+  document.getElementById('forgot-pin-section').style.display='none';document.getElementById('pin-entry-ui').style.display='flex';
+  const appEl=document.getElementById('app');appEl.classList.remove('visible');appEl.style.display='none';
+  closeAllOverlays();showLockScreen();
 }
-
+function closeAllOverlays(){document.querySelectorAll('.modal-overlay.open').forEach(m=>m.classList.remove('open'));closeFolderPicker();closePdfPv();phClose();}
+async function unlockApp(){
+  hideLockScreen();const appEl=document.getElementById('app');appEl.style.display='';appEl.classList.add('visible');
+  if(!window._appLoaded){window._appLoaded=true;await loadApp();}else{await refreshAll();}
+}
 async function pinPress(k){
-  if(k==='C')pinBuf='';
-  else if(k==='DEL')pinBuf=pinBuf.slice(0,-1);
-  else if(pinBuf.length<4)pinBuf+=k;
-  updDots();
-  document.getElementById('pin-error').textContent='';
-  if(pinBuf.length===4){
-    const currentPin=await getPin();
-    setTimeout(async()=>{
-      if(pinMode==='enter'){
-        if(pinBuf===currentPin){
-          hideLockScreen();
-          const appEl=document.getElementById('app');
-          appEl.style.cssText='display:flex;visibility:visible;';
-          appEl.classList.add('visible');
-          await loadApp();
-        }else{
-          document.getElementById('pin-error').textContent='❌ Galat PIN! Try again.';
-          pinBuf='';updDots();
-        }
-      }else if(pinMode==='set-new'){
-        newPinTmp=pinBuf;pinBuf='';pinMode='confirm-new';
-        document.getElementById('pin-mode-label').textContent='CONFIRM NEW PIN';updDots();
-      }else if(pinMode==='confirm-new'){
-        if(pinBuf===newPinTmp){
-          await savePin(pinBuf);
-          const e=document.getElementById('pin-error');
-          e.style.color='#7dffbc';e.textContent='✅ PIN saved!';
-          setTimeout(()=>{
-            pinMode='enter';pinBuf='';
-            document.getElementById('pin-mode-label').textContent='ENTER PIN';
-            e.style.color='#FF8A80';e.textContent='';updDots();
-            if(document.getElementById('app').classList.contains('visible')){
-              hideLockScreen();
-            }
-          },1200);
-        }else{
-          document.getElementById('pin-error').textContent='❌ PINs match nahi hue!';
-          pinMode='set-new';pinBuf='';
-          document.getElementById('pin-mode-label').textContent='SET NEW PIN';updDots();
-        }
-      }
-    },150);
-  }
+  if(k==='C')pinBuf='';else if(k==='DEL')pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<4)pinBuf+=k;
+  updDots();if(pinMode==='enter'||pinMode==='verify-old')pinErr('');
+  if(pinBuf.length!==4)return;
+  const currentPin=await getPin();
+  setTimeout(async()=>{
+    if(pinMode==='enter'){
+      if(pinBuf===currentPin){pinBuf='';updDots();await unlockApp();}
+      else{pinErr('❌ Galat PIN! Try again.');pinBuf='';updDots();}
+    }else if(pinMode==='verify-old'){
+      if(pinBuf===currentPin){pinMode='set-new';pinBuf='';pinLabel('SET NEW PIN');pinErr('✅ Ab naya PIN likhein',true);updDots();}
+      else{pinErr('❌ Purana PIN galat!');pinBuf='';updDots();}
+    }else if(pinMode==='set-new'){
+      newPinTmp=pinBuf;pinBuf='';pinMode='confirm-new';pinLabel('CONFIRM NEW PIN');pinErr('');updDots();
+    }else if(pinMode==='confirm-new'){
+      if(pinBuf===newPinTmp){
+        await savePin(pinBuf);pinErr('✅ PIN saved!',true);
+        setTimeout(()=>{document.getElementById('pinCancel').style.display='none';pinMode='enter';pinBuf='';pinLabel('ENTER PIN');pinErr('');updDots();
+          if(document.getElementById('app').classList.contains('visible'))hideLockScreen();},1200);
+      }else{pinErr('❌ PINs match nahi hue!');pinMode='set-new';pinBuf='';pinLabel('SET NEW PIN');updDots();}
+    }
+  },150);
 }
-
 function updDots(){for(let i=0;i<4;i++)document.getElementById('dot'+i).classList.toggle('filled',i<pinBuf.length);}
-function startChangePin(){pinMode='set-new';pinBuf='';newPinTmp='';document.getElementById('pin-mode-label').textContent='SET NEW PIN';document.getElementById('pin-error').textContent='';updDots();}
+// PIN badalne ke liye pehle purana PIN zaroori (pehle lock screen se koi bhi naya PIN set kar sakta tha)
+function startChangePin(){pinMode='verify-old';pinBuf='';newPinTmp='';pinLabel('PURANA PIN LIKHEIN');pinErr('');updDots();const c=document.getElementById('pinCancel');c.style.display='block';c.textContent='✖ PIN change cancel';}
+function changePinFromSettings(){startChangePin();showLockScreen();}
+function cancelPinChange(){document.getElementById('pinCancel').style.display='none';pinMode='enter';pinBuf='';pinLabel('ENTER PIN');pinErr('');updDots();if(document.getElementById('app').classList.contains('visible'))hideLockScreen();}
 
-// ============================================================
-//  FORGOT PIN
-// ============================================================
+// ---- forgot PIN ----
 async function showForgotPin(){
-  const d=await loadSecretQData();
-  if(!d){showToast('⚠️ Pehle secret question set karein!');return;}
-  document.getElementById('pin-entry-ui').style.display='none';
-  document.getElementById('forgot-pin-section').style.display='block';
-  document.getElementById('fp-question-display').textContent='❓ '+d.q;
-  document.getElementById('fp-answer').value='';
-  document.getElementById('fp-error').textContent='';
+  const d=await loadSecretQData();if(!d){showToast('⚠️ Pehle secret question set karein!');return;}
+  document.getElementById('pin-entry-ui').style.display='none';document.getElementById('forgot-pin-section').style.display='block';
+  document.getElementById('fp-question-display').textContent='❓ '+d.q;document.getElementById('fp-answer').value='';document.getElementById('fp-error').textContent='';
 }
-function hideForgotPin(){
-  document.getElementById('forgot-pin-section').style.display='none';
-  document.getElementById('pin-entry-ui').style.display='flex';
-}
+function hideForgotPin(){document.getElementById('forgot-pin-section').style.display='none';document.getElementById('pin-entry-ui').style.display='flex';}
 async function verifyForgotPin(){
-  const d=await loadSecretQData();
-  const ans=document.getElementById('fp-answer').value.trim().toLowerCase();
-  const errEl=document.getElementById('fp-error');
+  const d=await loadSecretQData();const ans=normAns(document.getElementById('fp-answer').value);const errEl=document.getElementById('fp-error');
   if(!ans){errEl.textContent='⚠️ Jawab likhein!';return;}
   if(!d){errEl.textContent='❌ Secret question nahi mila!';return;}
-  if(ans===d.a||d.a.includes(ans)||ans.includes(d.a)){
+  if(ans===normAns(d.a)){   // poora jawab — pehle sirf ek harf se bhi khul jata tha
     errEl.style.color='#7dffbc';errEl.textContent='✅ Sahi jawab!';
-    setTimeout(()=>{
-      hideForgotPin();
-      setTimeout(()=>{
-        document.getElementById('pin-mode-label').textContent='SET NEW PIN';
-        document.getElementById('pin-error').style.color='#7dffbc';
-        document.getElementById('pin-error').textContent='🔓 Verified! Naya PIN set karein';
-        pinMode='set-new';pinBuf='';newPinTmp='';updDots();
-      },200);
-    },600);
-  }else{
-    errEl.style.color='#ff8080';errEl.textContent='❌ Jawab galat!';
-  }
+    setTimeout(()=>{hideForgotPin();setTimeout(()=>{pinLabel('SET NEW PIN');pinErr('🔓 Verified! Naya PIN set karein',true);pinMode='set-new';pinBuf='';newPinTmp='';updDots();},200);},600);
+  }else{errEl.style.color='#ff8080';errEl.textContent='❌ Jawab galat!';}
 }
 
+// ---- auto lock: app 5 minute se zyada background mein rahe to wapas aane par PIN ----
+let _hiddenAt=0;
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){_hiddenAt=Date.now();}
+  else if(_hiddenAt&&Date.now()-_hiddenAt>5*60*1000&&document.getElementById('app').classList.contains('visible')){lockApp();}
+});
+
 // ============================================================
-//  FOLDER PICKER
+//  SAVE / SHARE (folder picker)
 // ============================================================
-let _fpBlob=null,_fpFilename=null;
-function openFolderPicker(title,sub,blob,filename){
-  _fpBlob=blob;_fpFilename=filename;
+let _fpBlob=null,_fpFilename=null,_fpAfter=null;
+function openFolderPicker(title,sub,blob,filename,after){
+  _fpBlob=blob;_fpFilename=filename;_fpAfter=after||null;
   document.getElementById('fp-modal-title').textContent=title||'📁 Kahan Save Karein?';
-  document.getElementById('fp-modal-sub').textContent=sub||'';
+  document.getElementById('fp-modal-sub').textContent=sub||filename||'';
   document.getElementById('folder-picker-modal').classList.add('open');
 }
-function closeFolderPicker(){
-  document.getElementById('folder-picker-modal').classList.remove('open');
-  _fpBlob=null;_fpFilename=null;
-}
+function closeFolderPicker(){document.getElementById('folder-picker-modal').classList.remove('open');_fpBlob=null;_fpFilename=null;_fpAfter=null;}
 function folderPickerAction(action){
-  const blob=_fpBlob;const fname=_fpFilename;
-  closeFolderPicker();
+  const blob=_fpBlob,fname=_fpFilename,after=_fpAfter;closeFolderPicker();
   if(!blob){showToast('❌ File nahi mili');return;}
-  if(action==='download'){
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement('a');a.href=url;a.download=fname;
-    document.body.appendChild(a);a.click();
-    setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url);},2000);
-    showToast('✅ Downloads mein save!');
-  }else if(action==='share'){
+  const dl=()=>{const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=fname;document.body.appendChild(a);a.click();
+    setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url);},2000);};
+  if(action==='download'){dl();showToast('✅ Downloads mein save: '+fname);if(after)after();}
+  else if(action==='share'){
     const file=new File([blob],fname,{type:blob.type});
     if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-      navigator.share({files:[file],title:'FGI — '+fname}).catch(e=>{if(e.name!=='AbortError')showToast('⚠️ Share error');});
-    }else{
-      const url=URL.createObjectURL(blob);
-      const a=document.createElement('a');a.href=url;a.download=fname;
-      document.body.appendChild(a);a.click();
-      setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url);},2000);
-    }
+      navigator.share({files:[file],title:fname}).then(()=>{if(after)after();}).catch(e=>{if(e.name!=='AbortError')showToast('⚠️ Share error');});
+    }else{dl();if(after)after();}
   }
 }
 
 // ============================================================
 //  CATEGORIES
 // ============================================================
-let categories=[];
+let categories=[],incCategories=[];
+const INC_CAT_DEF=['Sale / Maal','Advance','Loan wapsi','Adjust','Other'];
+function parseArr(v){try{const a=typeof v==='string'?JSON.parse(v):v;return Array.isArray(a)?a:null;}catch(e){return null;}}
 async function loadCategories(){
-  const stored=await getSetting('categories');
-  categories=stored?JSON.parse(stored):['Petrol','Bijli','Pani','Dawa','Roti/Khana','Transport','Mazdoori','Auzar/Tools','Internet/Mobile','Other'];
+  categories=parseArr(await getSetting('categories'))||['Petrol','Bijli','Pani','Dawa','Roti/Khana','Transport','Mazdoori','Auzar/Tools','Internet/Mobile','Other'];
+  incCategories=parseArr(await getSetting('inc_categories'))||INC_CAT_DEF.slice();
   renderCatSelect();
 }
-async function saveCategories(){await setSetting('categories',JSON.stringify(categories));renderCatSelect();}
+async function saveCategories(){await setSetting('categories',JSON.stringify(categories));await setSetting('inc_categories',JSON.stringify(incCategories));renderCatSelect();}
+function catArr(t){return t==='income'?incCategories:categories;}
 function renderCatSelect(){
-  const sel=document.getElementById('expCategory');const cur=sel.value;
-  sel.innerHTML='<option value="">-- Category --</option>';
-  categories.forEach(c=>{const opt=document.createElement('option');opt.value=c;opt.textContent=c;if(c===cur)opt.selected=true;sel.appendChild(opt)});
+  const fill=(id,arr,first)=>{const sel=document.getElementById(id);if(!sel)return;const cur=sel.value;
+    sel.innerHTML='<option value="">'+first+'</option>'+arr.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('');if(arr.includes(cur))sel.value=cur;};
+  fill('expCategory',categories,'-- Category --');fill('incCategory',incCategories,'-- Category (optional) --');
 }
-function openAddCat(){openModal('modalAddCat');document.getElementById('newCatInput').value='';}
+let _catType='expense';
+function openAddCat(t){_catType=t||'expense';document.getElementById('addCatTitle').textContent=_catType==='income'?'🏷️ Nai Income Category':'🏷️ Nai Expense Category';openModal('modalAddCat');document.getElementById('newCatInput').value='';}
 async function addCategory(){
-  const val=document.getElementById('newCatInput').value.trim();
-  if(!val)return;
-  if(!categories.includes(val)){categories.push(val);await saveCategories();}
-  document.getElementById('expCategory').value=val;
+  const val=document.getElementById('newCatInput').value.trim();if(!val)return;const arr=catArr(_catType);
+  if(!arr.some(c=>c.toLowerCase()===val.toLowerCase())){arr.push(val);await saveCategories();}
+  document.getElementById(_catType==='income'?'incCategory':'expCategory').value=arr.find(c=>c.toLowerCase()===val.toLowerCase());
   closeModal('modalAddCat');showToast('✅ Category add ho gayi!');
 }
-function manageCats(){renderCatListModal();openModal('modalManageCats');}
-function renderCatListModal(){
-  const el=document.getElementById('catList');
-  el.innerHTML=categories.map((c,i)=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid #EEF4FF;"><span style="font-size:13px;font-weight:500">${c}</span><button onclick="deleteCategory(${i})" style="background:#FFEBEE;color:#C62828;border:none;border-radius:7px;padding:4px 10px;font-size:11px;cursor:pointer;">Delete</button></div>`).join('');
+function manageCats(t){_catType=t||'expense';document.getElementById('manageCatTitle').textContent=_catType==='income'?'🏷️ Income Categories':'🏷️ Expense Categories';renderCatListModal();openModal('modalManageCats');}
+async function renderCatListModal(){
+  const list=await dbGetAll(_catType);const cnt={};list.forEach(r=>{if(r.category)cnt[r.category]=(cnt[r.category]||0)+1;});
+  document.getElementById('catList').innerHTML=catArr(_catType).map((c,i)=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid #EEF4FF;"><span style="font-size:13px;font-weight:500">${esc(c)} <small style="color:var(--text-light)">(${cnt[c]||0} entries)</small></span><button onclick="deleteCategory(${i})" style="background:#FFEBEE;color:#C62828;border:none;border-radius:7px;padding:4px 10px;font-size:11px;cursor:pointer;">Delete</button></div>`).join('');
 }
-async function deleteCategory(idx){categories.splice(idx,1);await saveCategories();renderCatListModal();}
+async function deleteCategory(idx){
+  const arr=catArr(_catType);const c=arr[idx];const list=await dbGetAll(_catType);const n=list.filter(r=>r.category===c).length;
+  if(n&&!confirm(`"${c}" mein ${n} entries hain. Category list se hategi, lekin purani entries apni category ke saath waisi hi rahengi aur report mein bhi aati rahengi. Delete karein?`))return;
+  arr.splice(idx,1);await saveCategories();renderCatListModal();
+}
 async function addCatFromManage(){
-  const val=document.getElementById('manageCatInput').value.trim();
-  if(!val||categories.includes(val))return;
-  categories.push(val);await saveCategories();
-  document.getElementById('manageCatInput').value='';renderCatListModal();showToast('✅ Category add!');
+  const val=document.getElementById('manageCatInput').value.trim();const arr=catArr(_catType);
+  if(!val||arr.some(c=>c.toLowerCase()===val.toLowerCase()))return;
+  arr.push(val);await saveCategories();document.getElementById('manageCatInput').value='';renderCatListModal();showToast('✅ Category add!');
+}
+
+// ============================================================
+//  NAAM SUGGESTIONS (customer / kis ko diya)
+// ============================================================
+async function refreshSuggestions(){
+  const inc=await dbGetAll('income'),exp=await dbGetAll('expense');
+  const uniq=arr=>{const m=new Map();arr.forEach(n=>{const s=String(n||'').trim();if(s&&!m.has(s.toLowerCase()))m.set(s.toLowerCase(),s);});return [...m.values()].sort((a,b)=>a.localeCompare(b));};
+  document.getElementById('custList').innerHTML=uniq(inc.map(r=>r.customer)).map(n=>'<option value="'+esc(n)+'">').join('');
+  document.getElementById('paidToList').innerHTML=uniq(exp.map(r=>r.paidTo)).map(n=>'<option value="'+esc(n)+'">').join('');
 }
 
 // ============================================================
 //  INCOME / EXPENSE SAVE
 // ============================================================
+function chipVal(rowId,def){const c=document.querySelector('#'+rowId+' .chip.selected');return c?c.textContent.trim():def;}
+function setChip(rowId,val){
+  const row=document.getElementById(rowId);let found=false;
+  row.querySelectorAll('.chip').forEach(c=>{const on=!!val&&(c.textContent.trim()===val||cleanMethod(c.textContent)===cleanMethod(val));c.classList.toggle('selected',on&&!found);if(on)found=true;});
+  row.querySelectorAll('.chip.extra').forEach(c=>{if(!c.classList.contains('selected'))c.remove();});
+  if(val&&!found){const c=document.createElement('div');c.className='chip selected extra';c.textContent=val;c.onclick=function(){selectChip(this);};row.appendChild(c);}
+}
+function selectChip(el){const parent=el.closest('.chips-row');parent.querySelectorAll('.chip').forEach(c=>c.classList.remove('selected'));el.classList.add('selected');}
+
+// ---- dobara entry: same din + same raqam + same naam (income: customer · expense: category) ----
+function dupKey(type,r){return type+'|'+r.date+'|'+Math.round(+r.amount||0)+'|'+String(type==='income'?r.customer:r.category||'').trim().toLowerCase();}
+const ORD=n=>n+(n%100>=11&&n%100<=13?'th':n%10===1?'st':n%10===2?'nd':n%10===3?'rd':'th');
+let DUP={};   // 'income:5' -> {n:2,of:3}
+function computeDups(){
+  DUP={};const g={};
+  [['income',_inc],['expense',_exp]].forEach(([t,list])=>list.forEach(r=>{(g[dupKey(t,r)]=g[dupKey(t,r)]||[]).push([t,r]);}));
+  Object.values(g).forEach(arr=>{if(arr.length<2)return;arr.sort((a,b)=>(a[1].createdAt||'').localeCompare(b[1].createdAt||'')||a[1].id-b[1].id);
+    arr.forEach(([t,r],i)=>DUP[t+':'+r.id]={n:i+1,of:arr.length});});
+}
+function dupBadge(t,id){const d=DUP[t+':'+id];return d?`<span class="dupb${d.n>1?' x':''}" title="Same din, same raqam, same naam">${d.n>1?ORD(d.n)+' dafa':'1st'} / ${d.of}</span>`:'';}
+function timeOf(r){if(!r.createdAt)return '';const d=new Date(r.createdAt);return d.toLocaleDateString('en-PK',{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString('en-PK',{hour:'2-digit',minute:'2-digit'});}
+function dupConfirm(type,rec,list,excludeId){
+  const k=dupKey(type,rec);const same=list.filter(r=>r.id!==excludeId&&dupKey(type,r)===k).sort((a,b)=>(a.createdAt||'').localeCompare(b.createdAt||''));
+  if(!same.length)return true;
+  const nm=type==='income'?rec.customer:rec.category;
+  const lines=same.map((r,i)=>`  ${ORD(i+1)}: darj ${timeOf(r)||'—'}${type==='expense'&&r.paidTo?' · '+r.paidTo:''}${r.remarks?' · "'+r.remarks+'"':''}`).join('\n');
+  return confirm(`⚠️ DOBARA ENTRY?\n\n${nm} — ${fullDate(rec.date)} — Rs ${fmt(rec.amount)}\n\nYeh bilkul isi tarah pehle ${same.length} dafa darj hai:\n${lines}\n\nAgar save karein to yeh ${ORD(same.length+1)} dafa hogi.\nPhir bhi darj karein?`);
+}
+
 async function saveIncome(){
-  const date=document.getElementById('incDate').value;
-  const customer=document.getElementById('incCustomer').value.trim();
-  const amount=parseFloat(document.getElementById('incAmount').value);
-  const method=document.querySelector('#paymentChips .chip.selected')?.textContent.trim()||'Cash';
+  const date=document.getElementById('incDate').value;const customer=document.getElementById('incCustomer').value.trim();
+  const amount=parseFloat(document.getElementById('incAmount').value);const method=chipVal('paymentChips','💵 Cash');
   const remarks=document.getElementById('incRemarks').value.trim();
-  const today=new Date().toISOString().split('T')[0];
   if(!date||!customer||isNaN(amount)||amount<=0){showToast('⚠️ Date, Customer aur Amount zaroori hain!');return;}
-  if(date>today){showToast('⚠️ Future date allowed nahi!');return;}
-  await dbAdd('income',{date,customer,amount,method,remarks,createdAt:new Date().toISOString()});
+  if(date>todayStr()){showToast('⚠️ Future date allowed nahi!');return;}
+  const category=document.getElementById('incCategory').value;
+  if(!dupConfirm('income',{date,customer,amount},await dbGetAll('income')))return;
+  await dbAdd('income',{date,customer,amount,method,category,remarks,createdAt:new Date().toISOString()});
   showToast('✅ Income save ho gayi!');
-  document.getElementById('incCustomer').value='';document.getElementById('incAmount').value='';document.getElementById('incRemarks').value='';
-  await updateHeader();await loadRecent();
+  ['incCustomer','incAmount','incRemarks','incCategory'].forEach(id=>document.getElementById(id).value='');
+  await refreshAll();
 }
 async function saveExpense(){
-  const date=document.getElementById('expDate').value;
-  const amount=parseFloat(document.getElementById('expAmount').value);
-  const category=document.getElementById('expCategory').value;
-  const remarks=document.getElementById('expRemarks').value.trim();
-  const today=new Date().toISOString().split('T')[0];
+  const date=document.getElementById('expDate').value;const amount=parseFloat(document.getElementById('expAmount').value);
+  const category=document.getElementById('expCategory').value;const remarks=document.getElementById('expRemarks').value.trim();
+  const method=chipVal('expMethodChips','💵 Cash');const paidTo=document.getElementById('expPaidTo').value.trim();
   if(!date||isNaN(amount)||amount<=0||!category){showToast('⚠️ Date, Amount aur Category zaroori hain!');return;}
-  if(date>today){showToast('⚠️ Future date allowed nahi!');return;}
-  await dbAdd('expense',{date,amount,category,remarks,createdAt:new Date().toISOString()});
+  if(date>todayStr()){showToast('⚠️ Future date allowed nahi!');return;}
+  if(!dupConfirm('expense',{date,amount,category},await dbGetAll('expense')))return;
+  const id=await dbAdd('expense',{date,amount,category,method,paidTo,remarks,createdAt:new Date().toISOString()});
+  await phCommit(id);
   showToast('✅ Expense save ho gaya!');
-  document.getElementById('expAmount').value='';document.getElementById('expCategory').value='';document.getElementById('expRemarks').value='';
-  await updateHeader();await loadRecent();
-}
-function selectChip(el,group){
-  const parent=el.closest('.chips-row');
-  parent.querySelectorAll('.chip').forEach(c=>c.classList.remove('selected'));
-  el.classList.add('selected');
+  ['expAmount','expRemarks','expPaidTo'].forEach(i=>document.getElementById(i).value='');document.getElementById('expCategory').value='';
+  await refreshAll();
 }
 
 // ============================================================
-//  HEADER
+//  HEADER + DASHBOARD
 // ============================================================
-async function updateHeader(){
-  const income=await dbGetAll('income');const expense=await dbGetAll('expense');
-  const totalIn=income.reduce((s,r)=>s+r.amount,0);const totalEx=expense.reduce((s,r)=>s+r.amount,0);
-  const bal=totalIn-totalEx;
-  document.getElementById('headerIncome').textContent='Rs'+fmt(totalIn);
-  document.getElementById('headerExpense').textContent='Rs'+fmt(totalEx);
-  document.getElementById('headerBalance').textContent='Rs'+fmt(bal);
+let _inc=[],_exp=[];
+async function loadAllData(){_inc=await dbGetAll('income');_exp=await dbGetAll('expense');}
+const sum=a=>a.reduce((s,r)=>s+(+r.amount||0),0);
+function updateHeader(){
+  const tin=sum(_inc),tex=sum(_exp);
+  document.getElementById('headerIncome').textContent='Rs'+fmt(tin);
+  document.getElementById('headerExpense').textContent='Rs'+fmt(tex);
+  document.getElementById('headerBalance').textContent='Rs'+fmt(tin-tex);
 }
-
-// ============================================================
-//  RECENT LIST
-// ============================================================
-async function loadRecent(){
-  const income=await dbGetAll('income');const expense=await dbGetAll('expense');
-  const all=[...income.map(r=>({...r,type:'income'})),...expense.map(r=>({...r,type:'expense'}))].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).slice(0,8);
+function renderMonthCard(){
+  const ym=todayStr().slice(0,7);const pm=ymd(new Date(new Date().getFullYear(),new Date().getMonth()-1,1)).slice(0,7);
+  const mi=_inc.filter(r=>(r.date||'').startsWith(ym)),me=_exp.filter(r=>(r.date||'').startsWith(ym));
+  const pe=sum(_exp.filter(r=>(r.date||'').startsWith(pm)));
+  const ti=sum(mi),te=sum(me),bal=ti-te;
+  const byCat={};me.forEach(r=>byCat[r.category]=(byCat[r.category]||0)+(+r.amount||0));
+  const cats=Object.entries(byCat).sort((a,b)=>b[1]-a[1]);const max=cats.length?cats[0][1]:1;
+  document.getElementById('monthCard').innerHTML=
+    `<div class="mc-head"><span>📅 Is Mahine — ${monthLabel(ym)}</span><small>${mi.length+me.length} entries</small></div>
+     <div class="mc-row"><div class="mc-box in"><span>Income</span><b>Rs ${fmt(ti)}</b></div><div class="mc-box ex"><span>Expense</span><b>Rs ${fmt(te)}</b></div><div class="mc-box ${bal>=0?'in':'ex'}"><span>${bal>=0?'Bachat':'Ziada kharcha'}</span><b>Rs ${fmt(Math.abs(bal))}</b></div></div>
+     ${pe?`<div class="mc-note">Pichle mahine (${monthLabel(pm)}) ka kharcha: Rs ${fmt(pe)}</div>`:''}
+     ${cats.length?'<div class="mc-cats-title">🏷️ Kharcha category wise</div>'+cats.map(([c,v])=>`<div class="mc-cat"><div class="mc-cat-top"><span>${esc(c)}</span><b>Rs ${fmt(v)}</b></div><div class="mc-bar"><i style="width:${Math.max(3,Math.round(v/max*100))}%"></i></div></div>`).join(''):'<div class="mc-note">Is mahine abhi koi kharcha nahi.</div>'}`;
+}
+async function renderBackupWarn(){
+  const last=await getSetting('last_backup');const el=document.getElementById('backupWarn');
+  const n=_inc.length+_exp.length;if(!n){el.style.display='none';return;}
+  const days=last?Math.floor((Date.now()-new Date(last).getTime())/86400000):null;
+  if(days!==null&&days<7){el.style.display='none';return;}
+  el.style.display='flex';
+  el.innerHTML=`<span>💾 ${days===null?'Is phone par abhi tak backup nahi liya.':days+' din se backup nahi liya.'}</span><button onclick="exportData()">Backup lein</button>`;
+}
+function loadRecent(){
+  const all=[..._inc.map(r=>({...r,type:'income'})),..._exp.map(r=>({...r,type:'expense'}))].sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0)).slice(0,8);
   const el=document.getElementById('recentList');
   if(!all.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">📋</div><p>Abhi koi entry nahi hai</p></div>';return;}
-  el.innerHTML=all.map(r=>`<div class="recent-item"><div class="recent-left"><div class="recent-icon ${r.type==='income'?'in':'ex'}">${r.type==='income'?'💰':'💸'}</div><div class="recent-info"><div class="name">${r.type==='income'?r.customer:r.category}</div><div class="date">${formatDate(r.date)} • ${r.type==='income'?r.method:(r.remarks||'—')}</div></div></div><div class="recent-amount ${r.type==='income'?'in':'ex'}">${r.type==='income'?'+':'-'}Rs${fmt(r.amount)}</div></div>`).join('');
+  el.innerHTML=all.map(r=>`<div class="recent-item" onclick="editEntry('${r.type}',${r.id})" style="cursor:pointer;"><div class="recent-left"><div class="recent-icon ${r.type==='income'?'in':'ex'}">${r.type==='income'?'💰':'💸'}</div><div class="recent-info"><div class="name">${esc(r.type==='income'?r.customer:r.category)}${r.type==='expense'&&phCount(r.id)?' 📎':''} ${dupBadge(r.type,r.id)}</div><div class="date">${formatDate(r.date)} • ${esc(r.type==='income'?cleanMethod(r.method):(r.paidTo||r.remarks||'—'))}</div></div></div><div class="recent-amount ${r.type==='income'?'in':'ex'}">${r.type==='income'?'+':'-'}Rs${fmt(r.amount)}</div></div>`).join('');
+}
+async function refreshAll(){
+  await loadAllData();computeDups();await phLoadIndex();updateHeader();renderMonthCard();loadRecent();renderBackupWarn();refreshSuggestions();
+  if(document.getElementById('pageReport').classList.contains('active'))loadReport();
 }
 
 // ============================================================
 //  REPORT
 // ============================================================
-let currentReportTab='income',filteredIncome=[],filteredExpense=[];
+let currentReportTab='combined',filteredIncome=[],filteredExpense=[];
+function rptPreset(k){
+  const now=new Date();let f=new Date(now),t=new Date(now);
+  if(k==='all'){document.getElementById('filterFrom').value='';document.getElementById('filterTo').value='';loadReport();return;}
+  if(k==='yday'){f.setDate(f.getDate()-1);t=new Date(f);}
+  else if(k==='week'){f.setDate(now.getDate()-((now.getDay()+6)%7));}
+  else if(k==='month'){f=new Date(now.getFullYear(),now.getMonth(),1);}
+  else if(k==='pmonth'){f=new Date(now.getFullYear(),now.getMonth()-1,1);t=new Date(now.getFullYear(),now.getMonth(),0);}
+  document.getElementById('filterFrom').value=ymd(f);document.getElementById('filterTo').value=ymd(t);loadReport();
+}
+function rptRange(){let f=document.getElementById('filterFrom').value,t=document.getElementById('filterTo').value;if(f&&t&&f>t){const x=f;f=t;t=x;}return {f,t};}
+function rptRangeLabel(){const {f,t}=rptRange();if(!f&&!t)return 'Saari entries';return (f?fullDate(f):'Shuru')+' se '+(t?fullDate(t):'Aaj')+' tak';}
+const byDateDesc=(a,b)=>(b.date||'').localeCompare(a.date||'')||((b.createdAt||'')>(a.createdAt||'')?1:-1);
 async function loadReport(){
-  const income=await dbGetAll('income');const expense=await dbGetAll('expense');
-  const from=document.getElementById('filterFrom').value;const to=document.getElementById('filterTo').value;
-  filteredIncome=income.filter(r=>(!from||r.date>=from)&&(!to||r.date<=to));
-  filteredExpense=expense.filter(r=>(!from||r.date>=from)&&(!to||r.date<=to));
-  const totalIn=filteredIncome.reduce((s,r)=>s+r.amount,0);const totalEx=filteredExpense.reduce((s,r)=>s+r.amount,0);
-  const bal=totalIn-totalEx;
+  await loadAllData();computeDups();const {f,t}=rptRange();const q=(document.getElementById('rptSearch').value||'').trim().toLowerCase();
+  const inR=r=>(!f||r.date>=f)&&(!t||r.date<=t);
+  const mq=(r,txt)=>!q||txt.toLowerCase().includes(q);
+  filteredIncome=_inc.filter(r=>inR(r)&&mq(r,[r.customer,r.remarks,r.method,r.category].join(' '))).sort(byDateDesc);
+  filteredExpense=_exp.filter(r=>inR(r)&&mq(r,[r.category,r.remarks,r.paidTo,r.method].join(' '))).sort(byDateDesc);
+  const ti=sum(filteredIncome),te=sum(filteredExpense),bal=ti-te;
+  document.getElementById('rptRangeLbl').textContent=rptRangeLabel()+(q?' · "'+q+'"':'');
+  document.getElementById('rptSumIn').textContent='Rs '+fmt(ti);document.getElementById('rptSumEx').textContent='Rs '+fmt(te);
   document.getElementById('balanceAmt').textContent='Rs '+fmt(bal);
   document.getElementById('balanceCard').style.background=bal>=0?'linear-gradient(135deg,#1B5E20,#2E7D32)':'linear-gradient(135deg,#B71C1C,#C62828)';
-  renderReportTable();
+  renderReportTable();updateRptSums();
 }
 function applyFilter(){loadReport();}
-function showReportTab(el,tab){document.querySelectorAll('.report-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');currentReportTab=tab;renderReportTable();}
+let catSel=null;   // {type,name} — ek category ki tafseel
+function catList(){if(!catSel)return [];const isInc=catSel.type==='income';
+  return (isInc?filteredIncome:filteredExpense).filter(r=>isInc?((r.category||'Bina category')===catSel.name):r.category===catSel.name);}
+function openCat(type,name){catSel={type,name};renderReportTable();updateRptSums();window.scrollTo(0,document.getElementById('rptRangeLbl').offsetTop-70);}
+function closeCat(){catSel=null;renderReportTable();updateRptSums();}
+function updateRptSums(){
+  let ti=sum(filteredIncome),te=sum(filteredExpense);
+  if(currentReportTab==='category'&&catSel){const l=catList();if(catSel.type==='income'){ti=sum(l);te=0;}else{te=sum(l);ti=0;}}
+  document.getElementById('rptSumIn').textContent='Rs '+fmt(ti);document.getElementById('rptSumEx').textContent='Rs '+fmt(te);
+  const bal=ti-te;document.getElementById('balanceAmt').textContent='Rs '+fmt(bal);
+  document.getElementById('balanceCard').style.background=bal>=0?'linear-gradient(135deg,#1B5E20,#2E7D32)':'linear-gradient(135deg,#B71C1C,#C62828)';
+  document.getElementById('rptRangeLbl').textContent=rptRangeLabel()+(currentReportTab==='category'&&catSel?'  ·  🏷️ '+catSel.name:'');
+}
+function showReportTab(el,tab){if(tab!=='category')catSel=null;document.querySelectorAll('.report-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');currentReportTab=tab;renderReportTable();updateRptSums();}
+function rowBtns(type,id){return `<div class="rr-btns"><button onclick="event.stopPropagation();editEntry('${type}',${id})">✏️</button><button class="del" onclick="event.stopPropagation();deleteEntry('${type}',${id})">🗑️</button></div>`;}
+function incRow(r){return `<div class="rr" onclick="editEntry('income',${r.id})"><div class="rr-l"><div class="rr-t1">${formatDate(r.date)} · ${esc(cleanMethod(r.method)||'—')}${r.category?' · 🏷️ '+esc(r.category):''} ${dupBadge('income',r.id)}</div><div class="rr-t2">${esc(r.customer)}</div>${r.remarks?`<div class="rr-t3">${esc(r.remarks)}</div>`:''}</div><div class="rr-r"><b class="in">+Rs${fmt(r.amount)}</b>${rowBtns('income',r.id)}</div></div>`;}
+function expRow(r){return `<div class="rr" onclick="editEntry('expense',${r.id})"><div class="rr-l"><div class="rr-t1">${formatDate(r.date)}${r.method?' · '+esc(cleanMethod(r.method)):''}${phCount(r.id)?` · <span class="clip" onclick="event.stopPropagation();phViewExpense(${r.id})">📎 ${phCount(r.id)}</span>`:''} ${dupBadge('expense',r.id)}</div><div class="rr-t2">${esc(r.category)}${r.paidTo?' <span style="font-weight:500;color:var(--text-light)">→ '+esc(r.paidTo)+'</span>':''}</div>${r.remarks?`<div class="rr-t3">${esc(r.remarks)}</div>`:''}</div><div class="rr-r"><b class="ex">-Rs${fmt(r.amount)}</b>${rowBtns('expense',r.id)}</div></div>`;}
+function groupTable(rows,label,cls,tapType){
+  const tot=rows.reduce((s,x)=>s+x[1],0);
+  return '<div class="rpt-card">'+rows.map(([k,v,n])=>`<div class="gr${tapType?' tap':''}"${tapType?` data-k="${esc(k)}" onclick="openCat('${tapType}',this.dataset.k)"`:''}><div class="gr-top"><span>${esc(k)} <small>(${n})</small></span><b class="${cls}">Rs ${fmt(v)}</b></div><div class="mc-bar"><i class="${cls}" style="width:${tot?Math.max(2,Math.round(v/rows[0][1]*100)):0}%"></i></div><div class="gr-pc">${tot?(v/tot*100).toFixed(1):0}%${tapType?' · <b style="color:var(--primary)">dekhein ›</b>':''}</div></div>`).join('')+
+    `<div class="rr-tot"><span>${label}</span><b>Rs ${fmt(tot)}</b></div></div>`;
+}
+function groupBy(list,keyFn){const m={};list.forEach(r=>{const k=keyFn(r)||'—';if(!m[k])m[k]=[0,0];m[k][0]+=+r.amount||0;m[k][1]++;});return Object.entries(m).map(([k,[v,n]])=>[k,v,n]).sort((a,b)=>b[1]-a[1]);}
 function renderReportTable(){
-  const area=document.getElementById('reportTableArea');
+  const area=document.getElementById('reportTableArea');const empty=(i,t)=>`<div class="empty-state"><div class="empty-icon">${i}</div><p>${t}</p></div>`;
   if(currentReportTab==='income'){
-    if(!filteredIncome.length){area.innerHTML='<div class="empty-state"><div class="empty-icon">💰</div><p>Koi income entry nahi mili</p></div>';return;}
-    const total=filteredIncome.reduce((s,r)=>s+r.amount,0);
-    area.innerHTML=`<div class="report-table-wrap"><table><thead><tr><th>#</th><th>Date</th><th>Customer</th><th>Method</th><th>Amount</th><th>Remarks</th><th>Action</th></tr></thead><tbody>${filteredIncome.map((r,i)=>`<tr><td>${i+1}</td><td>${formatDate(r.date)}</td><td>${r.customer}</td><td>${r.method}</td><td class="amount-cell income-amount">Rs${fmt(r.amount)}</td><td>${r.remarks||'—'}</td><td><button onclick="editEntry('income',${r.id})" style="background:#E3F2FD;color:#1565C0;border:none;border-radius:6px;padding:4px 8px;font-size:10px;cursor:pointer;margin-right:3px">✏️</button><button onclick="deleteEntry('income',${r.id})" style="background:#FFEBEE;color:#C62828;border:none;border-radius:6px;padding:4px 8px;font-size:10px;cursor:pointer">🗑️</button></td></tr>`).join('')}</tbody><tfoot><tr style="background:#E8F5E9"><td colspan="5" style="font-weight:700;padding:9px;color:#2E7D32">✅ Total Income</td><td class="amount-cell income-amount">Rs${fmt(total)}</td><td></td></tr></tfoot></table></div>`;
+    area.innerHTML=filteredIncome.length?'<div class="rpt-card">'+filteredIncome.map(incRow).join('')+`<div class="rr-tot"><span>✅ Total Income (${filteredIncome.length})</span><b class="in">Rs ${fmt(sum(filteredIncome))}</b></div></div>`:empty('💰','Koi income entry nahi mili');
   }else if(currentReportTab==='expense'){
-    if(!filteredExpense.length){area.innerHTML='<div class="empty-state"><div class="empty-icon">💸</div><p>Koi expense entry nahi mili</p></div>';return;}
-    const total=filteredExpense.reduce((s,r)=>s+r.amount,0);
-    area.innerHTML=`<div class="report-table-wrap"><table><thead><tr><th>#</th><th>Date</th><th>Category</th><th>Amount</th><th>Remarks</th><th>Action</th></tr></thead><tbody>${filteredExpense.map((r,i)=>`<tr><td>${i+1}</td><td>${formatDate(r.date)}</td><td>${r.category}</td><td class="amount-cell expense-amount">Rs${fmt(r.amount)}</td><td>${r.remarks||'—'}</td><td><button onclick="editEntry('expense',${r.id})" style="background:#E3F2FD;color:#1565C0;border:none;border-radius:6px;padding:4px 8px;font-size:10px;cursor:pointer;margin-right:3px">✏️</button><button onclick="deleteEntry('expense',${r.id})" style="background:#FFEBEE;color:#C62828;border:none;border-radius:6px;padding:4px 8px;font-size:10px;cursor:pointer">🗑️</button></td></tr>`).join('')}</tbody><tfoot><tr style="background:#FFEBEE"><td colspan="3" style="font-weight:700;padding:9px;color:#C62828">🔴 Total Expense</td><td class="amount-cell expense-amount">Rs${fmt(total)}</td><td></td><td></td></tr></tfoot></table></div>`;
+    area.innerHTML=filteredExpense.length?'<div class="rpt-card">'+filteredExpense.map(expRow).join('')+`<div class="rr-tot"><span>🔴 Total Expense (${filteredExpense.length})</span><b class="ex">Rs ${fmt(sum(filteredExpense))}</b></div></div>`:empty('💸','Koi expense entry nahi mili');
+  }else if(currentReportTab==='category'){
+    if(catSel){
+      const list=catList();const isInc=catSel.type==='income';
+      area.innerHTML=`<div class="cat-head"><button onclick="closeCat()">‹ Sab categories</button><div><b>🏷️ ${esc(catSel.name)}</b><span>${isInc?'Income':'Expense'} · ${list.length} entries</span></div></div>`+
+        (list.length?'<div class="rpt-card">'+list.map(isInc?incRow:expRow).join('')+`<div class="rr-tot"><span>${isInc?'✅':'🔴'} Total ${esc(catSel.name)} (${list.length})</span><b class="${isInc?'in':'ex'}">Rs ${fmt(sum(list))}</b></div></div>`:empty('🏷️','Is muddat mein is category ki koi entry nahi'));
+    }else{
+      const ge=groupBy(filteredExpense,r=>r.category),gi=groupBy(filteredIncome,r=>r.category||'Bina category');
+      area.innerHTML=(ge.length?'<div class="rpt-sub">💸 Expense categories <small>(tap karein = tafseel + PDF)</small></div>'+groupTable(ge,'🔴 Total Expense','ex','expense'):'')+
+        (gi.length?'<div class="rpt-sub">💰 Income categories</div>'+groupTable(gi,'✅ Total Income','in','income'):'')||empty('🏷️','Koi entry nahi mili');
+    }
+  }else if(currentReportTab==='customer'){
+    area.innerHTML=filteredIncome.length?groupTable(groupBy(filteredIncome,r=>String(r.customer||'').trim()),'✅ Total Income','in'):empty('👤','Koi income nahi mili');
+  }else if(currentReportTab==='method'){
+    const gi=groupBy(filteredIncome,r=>cleanMethod(r.method)||'Likha nahi'),ge=groupBy(filteredExpense,r=>cleanMethod(r.method)||'Likha nahi (purani entry)');
+    area.innerHTML=(gi.length?'<div class="rpt-sub">💰 Income — Cash / Online</div>'+groupTable(gi,'✅ Total Income','in'):'')+(ge.length?'<div class="rpt-sub">💸 Expense — Cash / Online</div>'+groupTable(ge,'🔴 Total Expense','ex'):'')||empty('💳','Koi entry nahi mili');
   }else{
-    const totalIn=filteredIncome.reduce((s,r)=>s+r.amount,0);const totalEx=filteredExpense.reduce((s,r)=>s+r.amount,0);
-    const allRows=[...filteredIncome.map(r=>({date:r.date,desc:r.customer,type:'Income',amount:r.amount})),...filteredExpense.map(r=>({date:r.date,desc:r.category,type:'Expense',amount:r.amount}))].sort((a,b)=>a.date>b.date?-1:1);
-    area.innerHTML=`<div class="report-table-wrap"><table><thead><tr><th>#</th><th>Date</th><th>Description</th><th>Type</th><th>Amount</th></tr></thead><tbody>${allRows.map((r,i)=>`<tr><td>${i+1}</td><td>${formatDate(r.date)}</td><td>${r.desc}</td><td><span style="padding:3px 8px;border-radius:6px;font-size:10px;font-weight:600;background:${r.type==='Income'?'#E8F5E9':'#FFEBEE'};color:${r.type==='Income'?'#2E7D32':'#C62828'}">${r.type}</span></td><td class="amount-cell ${r.type==='Income'?'income-amount':'expense-amount'}">${r.type==='Income'?'+':'-'}Rs${fmt(r.amount)}</td></tr>`).join('')}</tbody><tfoot><tr style="background:#E8F5E9"><td colspan="4" style="font-weight:700;padding:9px;color:#2E7D32">✅ Total Income</td><td class="income-amount amount-cell">Rs${fmt(totalIn)}</td></tr><tr style="background:#FFEBEE"><td colspan="4" style="font-weight:700;padding:9px;color:#C62828">🔴 Total Expense</td><td class="expense-amount amount-cell">Rs${fmt(totalEx)}</td></tr><tr style="background:#E3F2FD"><td colspan="4" style="font-weight:700;padding:9px;color:#0D47A1">⚖️ Net Balance</td><td class="amount-cell" style="color:#0D47A1;font-weight:800">Rs${fmt(totalIn-totalEx)}</td></tr></tfoot></table></div>`;
+    const all=[...filteredIncome.map(r=>({...r,type:'income'})),...filteredExpense.map(r=>({...r,type:'expense'}))].sort(byDateDesc);
+    if(!all.length){area.innerHTML=empty('📊','Koi entry nahi mili');return;}
+    const ti=sum(filteredIncome),te=sum(filteredExpense);
+    area.innerHTML='<div class="rpt-card">'+all.map(r=>r.type==='income'?incRow(r):expRow(r)).join('')+
+      `<div class="rr-tot"><span>✅ Total Income</span><b class="in">Rs ${fmt(ti)}</b></div><div class="rr-tot"><span>🔴 Total Expense</span><b class="ex">Rs ${fmt(te)}</b></div><div class="rr-tot"><span>⚖️ Net Balance</span><b>Rs ${fmt(ti-te)}</b></div></div>`;
   }
 }
 
 // ============================================================
-//  DOWNLOAD REPORT AS IMAGE
+//  PDF (asal PDF, A4, har page par header) + PREVIEW + HD IMAGE
 // ============================================================
-async function downloadReportImage(){
-  const tableArea=document.getElementById('reportTableArea');
-  if(!tableArea||!tableArea.innerHTML.trim()||tableArea.querySelector('.empty-state')){
-    showToast('⚠️ Pehle report load karein!');return;
-  }
-  const overlay=document.getElementById('img-dl-overlay');
-  overlay.classList.add('show');
-  try{
-    const container=document.createElement('div');
-    container.style.cssText='position:fixed;left:-9999px;top:0;width:800px;background:white;font-family:Poppins,Arial,sans-serif;padding:0;';
-    document.body.appendChild(container);
-    const totalIn=filteredIncome.reduce((s,r)=>s+r.amount,0);
-    const totalEx=filteredExpense.reduce((s,r)=>s+r.amount,0);
-    const bal=totalIn-totalEx;
-    const now=new Date();
-    const dateStr=String(now.getDate()).padStart(2,'0')+'/'+String(now.getMonth()+1).padStart(2,'0')+'/'+now.getFullYear();
-    const tabLabel={income:'Income Report',expense:'Expense Report',combined:'Combined Report'}[currentReportTab];
-    container.innerHTML=`
-      <div style="background:linear-gradient(135deg,#0D47A1,#1565C0);padding:20px 24px;display:flex;align-items:center;justify-content:space-between;">
-        <div>
-          <div style="font-size:22px;font-weight:800;color:white;">FGI — ${tabLabel}</div>
-          <div style="font-size:11px;color:rgba(255,255,255,0.75);margin-top:3px;">Faisal Goraya Industry · Ali Pur Chattha</div>
-        </div>
-        <div style="font-size:12px;color:rgba(255,255,255,0.8);">${dateStr}</div>
-      </div>
-      <div style="display:flex;border-bottom:2px solid #BBDEFB;">
-        <div style="flex:1;background:#E8F5E9;padding:14px;text-align:center;">
-          <div style="font-size:10px;color:#555;">TOTAL INCOME</div>
-          <div style="font-size:20px;font-weight:800;color:#2E7D32;">Rs${fmt(totalIn)}</div>
-        </div>
-        <div style="flex:1;background:#FFEBEE;padding:14px;text-align:center;">
-          <div style="font-size:10px;color:#555;">TOTAL EXPENSE</div>
-          <div style="font-size:20px;font-weight:800;color:#C62828;">Rs${fmt(totalEx)}</div>
-        </div>
-        <div style="flex:1;background:${bal>=0?'#E8F5E9':'#FFEBEE'};padding:14px;text-align:center;">
-          <div style="font-size:10px;color:#555;">NET BALANCE</div>
-          <div style="font-size:20px;font-weight:800;color:${bal>=0?'#2E7D32':'#C62828'};">Rs${fmt(bal)}</div>
-        </div>
-      </div>
-      <div style="padding:16px;">${tableArea.innerHTML}</div>
-      <div style="text-align:center;padding:10px;font-size:10px;color:#9E9E9E;border-top:1px solid #EEE;">
-        FGI Expense Manager v3 · Ali Pur Chattha · ${dateStr}
-      </div>`;
-    const tbl=container.querySelector('table');
-    if(tbl){tbl.style.minWidth='0';tbl.style.width='100%';}
-    container.querySelectorAll('button').forEach(b=>b.remove());
-    const canvas=await html2canvas(container,{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false});
-    document.body.removeChild(container);
-    canvas.toBlob(blob=>{
-      overlay.classList.remove('show');
-      if(!blob){showToast('❌ Image ban nahi saki');return;}
-      const fname=`FGI_Report_${String(now.getDate()).padStart(2,'0')}-${String(now.getMonth()+1).padStart(2,'0')}-${now.getFullYear()}.png`;
-      openFolderPicker('🖼️ Report Image Save Karein?','PNG image download ya share karein',blob,fname);
-    },'image/png');
-  }catch(err){
-    overlay.classList.remove('show');
-    showToast('❌ Image error: '+err.message);
-  }
-}
-
-// ============================================================
-//  PRINT REPORT
-// ============================================================
-function printReport(){
-  const tab=currentReportTab;
-  const totalIn=filteredIncome.reduce((s,r)=>s+r.amount,0);
-  const totalEx=filteredExpense.reduce((s,r)=>s+r.amount,0);
-  const balance=totalIn-totalEx;
-  const now=new Date();
-  const dd=String(now.getDate()).padStart(2,'0');
-  const mm=String(now.getMonth()+1).padStart(2,'0');
-  const yy=now.getFullYear();
-  const dateStr=dd+'/'+mm+'/'+yy;
-  const tabLabel={income:'Income Report',expense:'Expense Report',combined:'Combined Report'}[tab];
-  const pageHeader=`
-    <div style="background:linear-gradient(135deg,#0D47A1,#1565C0);padding:18px 22px;color:white;display:flex;align-items:center;justify-content:space-between;-webkit-print-color-adjust:exact;print-color-adjust:exact;">
-      <div>
-        <div style="font-size:18px;font-weight:800;font-family:Poppins,Arial,sans-serif;">FGI — ${tabLabel}</div>
-        <div style="font-size:10px;opacity:0.75;margin-top:2px;">Faisal Goraya Industry · Ali Pur Chattha</div>
-      </div>
-      <div style="font-size:11px;opacity:0.8;">${dateStr}</div>
-    </div>
-    <div style="display:flex;border-bottom:2px solid #BBDEFB;">
-      <div style="flex:1;background:#E8F5E9;padding:12px;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact;">
-        <div style="font-size:9px;color:#555;font-family:Poppins,Arial,sans-serif;">TOTAL INCOME</div>
-        <div style="font-size:17px;font-weight:800;color:#2E7D32;font-family:Poppins,Arial,sans-serif;">Rs${fmt(totalIn)}</div>
-      </div>
-      <div style="flex:1;background:#FFEBEE;padding:12px;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact;">
-        <div style="font-size:9px;color:#555;font-family:Poppins,Arial,sans-serif;">TOTAL EXPENSE</div>
-        <div style="font-size:17px;font-weight:800;color:#C62828;font-family:Poppins,Arial,sans-serif;">Rs${fmt(totalEx)}</div>
-      </div>
-      <div style="flex:1;background:${balance>=0?'#E8F5E9':'#FFEBEE'};padding:12px;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact;">
-        <div style="font-size:9px;color:#555;font-family:Poppins,Arial,sans-serif;">NET BALANCE</div>
-        <div style="font-size:17px;font-weight:800;color:${balance>=0?'#2E7D32':'#C62828'};font-family:Poppins,Arial,sans-serif;">Rs${fmt(balance)}</div>
-      </div>
-    </div>`;
-  let tableHTML='';
-  if(tab==='income'){
-    tableHTML=`<table style="width:100%;border-collapse:collapse;font-size:11px;font-family:Poppins,Arial,sans-serif;">
-      <thead><tr style="background:#0D47A1;color:white;-webkit-print-color-adjust:exact;print-color-adjust:exact;">
-        <th style="padding:8px 6px;text-align:left;font-size:10px;">#</th><th style="padding:8px 6px;text-align:left;font-size:10px;">Date</th>
-        <th style="padding:8px 6px;text-align:left;font-size:10px;">Customer</th><th style="padding:8px 6px;text-align:left;font-size:10px;">Method</th>
-        <th style="padding:8px 6px;text-align:right;font-size:10px;">Amount</th><th style="padding:8px 6px;text-align:left;font-size:10px;">Remarks</th>
-      </tr></thead>
-      <tbody>${filteredIncome.map((r,i)=>`<tr style="background:${i%2===0?'#fff':'#F0F7FF'};-webkit-print-color-adjust:exact;print-color-adjust:exact;">
-        <td style="padding:7px 6px;border-bottom:1px solid #E3F2FD;">${i+1}</td>
-        <td style="padding:7px 6px;border-bottom:1px solid #E3F2FD;">${formatDate(r.date)}</td>
-        <td style="padding:7px 6px;border-bottom:1px solid #E3F2FD;font-weight:600;">${r.customer}</td>
-        <td style="padding:7px 6px;border-bottom:1px solid #E3F2FD;">${r.method}</td>
-        <td style="padding:7px 6px;border-bottom:1px solid #E3F2FD;text-align:right;font-weight:700;color:#2E7D32;">Rs${fmt(r.amount)}</td>
-        <td style="padding:7px 6px;border-bottom:1px solid #E3F2FD;color:#607D8B;">${r.remarks||'—'}</td>
-      </tr>`).join('')}</tbody>
-      <tfoot><tr style="background:#E8F5E9;-webkit-print-color-adjust:exact;print-color-adjust:exact;">
-        <td colspan="4" style="padding:9px 6px;font-weight:800;color:#2E7D32;">✅ Total Income</td>
-        <td style="padding:9px 6px;text-align:right;font-weight:800;color:#2E7D32;">Rs${fmt(totalIn)}</td><td></td>
-      </tr></tfoot></table>`;
+const PNAVY=[13,71,161],PGREEN=[46,125,50],PRED=[198,40,40];
+const TAB_LBL={income:'Income Report',expense:'Expense Report',combined:'Combined Report',category:'Category wise Kharcha',customer:'Customer wise Income',method:'Cash / Online Report'};
+function buildReportPDF(){
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+  const tab=currentReportTab,one=tab==='category'&&catSel;
+  const title=one?'Category: '+catSel.name:TAB_LBL[tab],range=rptRangeLabel();
+  const oneList=one?catList():[];
+  const ti=one?(catSel.type==='income'?sum(oneList):0):sum(filteredIncome),te=one?(catSel.type==='expense'?sum(oneList):0):sum(filteredExpense);
+  let y=32;
+  const box=(x,w,lbl,val,col)=>{doc.setFillColor(242,247,253);doc.setDrawColor(200,220,240);doc.roundedRect(x,y,w,15,2,2,'FD');doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(...col);doc.text(val,x+w/2,y+7,{align:'center'});doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(90);doc.text(lbl,x+w/2,y+12,{align:'center'});};
+  doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(...PNAVY);doc.text(range,10,y-1);y+=2;
+  let showIn=tab!=='expense',showEx=tab!=='income'&&tab!=='customer';
+  if(tab==='category'){showIn=one?catSel.type==='income':filteredIncome.length>0;showEx=one?catSel.type==='expense':filteredExpense.length>0;}
+  const bx=[];if(showIn)bx.push(['TOTAL INCOME','Rs '+fmt(ti),PGREEN]);if(showEx)bx.push(['TOTAL EXPENSE','Rs '+fmt(te),PRED]);if(showIn&&showEx)bx.push(['NET BALANCE','Rs '+fmt(ti-te),ti-te>=0?PGREEN:PRED]);
+  const bw=(190-(bx.length-1)*4)/bx.length;bx.forEach((b,i)=>box(10+i*(bw+4),bw,b[0],b[1],b[2]));y+=20;
+  const T=(head,body,foot,cs,headCol)=>{doc.autoTable({startY:y,head:[head],body,foot:foot?[foot]:undefined,theme:'grid',margin:{top:30,left:10,right:10,bottom:14},
+    styles:{fontSize:9,cellPadding:2,valign:'middle',lineColor:[205,215,228],lineWidth:0.2,textColor:[20,30,45]},
+    headStyles:{fillColor:headCol||PNAVY,textColor:255,fontStyle:'bold',fontSize:8.5},footStyles:{fillColor:[232,240,250],textColor:PNAVY,fontStyle:'bold'},
+    alternateRowStyles:{fillColor:[247,250,255]},columnStyles:cs||{},rowPageBreak:'avoid',showHead:'everyPage',showFoot:'lastPage'});y=doc.lastAutoTable.finalY+8;};
+  const sec=t=>{if(y>262){doc.addPage();y=34;}doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...PNAVY);doc.text(t,10,y);y+=2;};
+  const R=v=>'Rs '+fmt(v);
+  if(one&&catSel.type==='expense'){
+    T(['#','Date','Kis ko / Method','Amount','Remarks'],oneList.map((r,i)=>[i+1,fullDate(r.date),[r.paidTo,cleanMethod(r.method)].filter(Boolean).join(' · ')||'-',R(r.amount),r.remarks||'']),['','','TOTAL ('+oneList.length+')',R(te),''],
+      {0:{cellWidth:8,halign:'center'},1:{cellWidth:24},3:{halign:'right',fontStyle:'bold',textColor:PRED,cellWidth:30},4:{fontSize:8.5}},PRED);
+  }else if(one){
+    T(['#','Date','Customer','Method','Amount','Remarks'],oneList.map((r,i)=>[i+1,fullDate(r.date),r.customer,cleanMethod(r.method),R(r.amount),r.remarks||'']),['','','TOTAL ('+oneList.length+')','',R(ti),''],
+      {0:{cellWidth:8,halign:'center'},1:{cellWidth:22},4:{halign:'right',fontStyle:'bold',textColor:PGREEN,cellWidth:28},5:{fontSize:8}},PGREEN);
+  }else if(tab==='income'){
+    T(['#','Date','Customer','Method','Amount','Remarks'],filteredIncome.map((r,i)=>[i+1,fullDate(r.date),r.customer,cleanMethod(r.method),R(r.amount),r.remarks||'']),['','','TOTAL','',R(ti),''],
+      {0:{cellWidth:8,halign:'center'},1:{cellWidth:22},4:{halign:'right',fontStyle:'bold',textColor:PGREEN,cellWidth:26},5:{fontSize:8}},PGREEN);
   }else if(tab==='expense'){
-    tableHTML=`<table style="width:100%;border-collapse:collapse;font-size:11px;font-family:Poppins,Arial,sans-serif;">
-      <thead><tr style="background:#0D47A1;color:white;-webkit-print-color-adjust:exact;print-color-adjust:exact;">
-        <th style="padding:8px 6px;font-size:10px;">#</th><th style="padding:8px 6px;font-size:10px;">Date</th>
-        <th style="padding:8px 6px;font-size:10px;">Category</th><th style="padding:8px 6px;text-align:right;font-size:10px;">Amount</th>
-        <th style="padding:8px 6px;font-size:10px;">Remarks</th>
-      </tr></thead>
-      <tbody>${filteredExpense.map((r,i)=>`<tr style="background:${i%2===0?'#fff':'#FFF5F5'};-webkit-print-color-adjust:exact;print-color-adjust:exact;">
-        <td style="padding:7px 6px;border-bottom:1px solid #FFE0E0;">${i+1}</td>
-        <td style="padding:7px 6px;border-bottom:1px solid #FFE0E0;">${formatDate(r.date)}</td>
-        <td style="padding:7px 6px;border-bottom:1px solid #FFE0E0;font-weight:600;">${r.category}</td>
-        <td style="padding:7px 6px;border-bottom:1px solid #FFE0E0;text-align:right;font-weight:700;color:#C62828;">Rs${fmt(r.amount)}</td>
-        <td style="padding:7px 6px;border-bottom:1px solid #FFE0E0;color:#607D8B;">${r.remarks||'—'}</td>
-      </tr>`).join('')}</tbody>
-      <tfoot><tr style="background:#FFEBEE;-webkit-print-color-adjust:exact;print-color-adjust:exact;">
-        <td colspan="3" style="padding:9px 6px;font-weight:800;color:#C62828;">🔴 Total Expense</td>
-        <td style="padding:9px 6px;text-align:right;font-weight:800;color:#C62828;">Rs${fmt(totalEx)}</td><td></td>
-      </tr></tfoot></table>`;
+    T(['#','Date','Category','Kis ko / Method','Amount','Remarks'],filteredExpense.map((r,i)=>[i+1,fullDate(r.date),r.category,[r.paidTo,cleanMethod(r.method)].filter(Boolean).join(' · '),R(r.amount),r.remarks||'']),['','','TOTAL','',R(te),''],
+      {0:{cellWidth:8,halign:'center'},1:{cellWidth:22},2:{cellWidth:32},4:{halign:'right',fontStyle:'bold',textColor:PRED,cellWidth:26},5:{fontSize:8}},PRED);
+  }else if(tab==='category'||tab==='customer'){
+    const grp=(g,lbl,col)=>{const tot=g.reduce((s,x)=>s+x[1],0);
+      T(['#',lbl,'Entries','Amount','%'],g.map((x,i)=>[i+1,x[0],x[2],R(x[1]),(tot?(x[1]/tot*100).toFixed(1):0)+'%']),['','TOTAL',g.reduce((s,x)=>s+x[2],0),R(tot),'100%'],
+        {0:{cellWidth:8,halign:'center'},2:{halign:'center',cellWidth:20},3:{halign:'right',fontStyle:'bold',cellWidth:32},4:{halign:'right',cellWidth:18}},col);};
+    if(tab==='customer')grp(groupBy(filteredIncome,r=>String(r.customer||'').trim()),'Customer',PGREEN);
+    else{const ge=groupBy(filteredExpense,r=>r.category),gi=groupBy(filteredIncome,r=>r.category||'Bina category');
+      if(ge.length){sec('EXPENSE — CATEGORY WISE');grp(ge,'Category',PRED);}
+      if(gi.length){sec('INCOME — CATEGORY WISE');grp(gi,'Category',PGREEN);}}
+  }else if(tab==='method'){
+    const gi=groupBy(filteredIncome,r=>cleanMethod(r.method)||'Likha nahi'),ge=groupBy(filteredExpense,r=>cleanMethod(r.method)||'Likha nahi (purani entry)');
+    if(gi.length){sec('INCOME — METHOD WISE');T(['Method','Entries','Amount'],gi.map(x=>[x[0],x[2],R(x[1])]),['TOTAL',gi.reduce((s,x)=>s+x[2],0),R(ti)],{1:{halign:'center',cellWidth:24},2:{halign:'right',fontStyle:'bold',cellWidth:40}},PGREEN);}
+    if(ge.length){sec('EXPENSE — METHOD WISE');T(['Method','Entries','Amount'],ge.map(x=>[x[0],x[2],R(x[1])]),['TOTAL',ge.reduce((s,x)=>s+x[2],0),R(te)],{1:{halign:'center',cellWidth:24},2:{halign:'right',fontStyle:'bold',cellWidth:40}},PRED);}
   }else{
-    const allRows=[...filteredIncome.map(r=>({date:r.date,desc:r.customer,type:'Income',amount:r.amount})),...filteredExpense.map(r=>({date:r.date,desc:r.category,type:'Expense',amount:r.amount}))].sort((a,b)=>a.date>b.date?-1:1);
-    tableHTML=`<table style="width:100%;border-collapse:collapse;font-size:11px;font-family:Poppins,Arial,sans-serif;">
-      <thead><tr style="background:#0D47A1;color:white;-webkit-print-color-adjust:exact;print-color-adjust:exact;">
-        <th style="padding:8px 6px;font-size:10px;">#</th><th style="padding:8px 6px;font-size:10px;">Date</th>
-        <th style="padding:8px 6px;font-size:10px;">Description</th><th style="padding:8px 6px;font-size:10px;">Type</th>
-        <th style="padding:8px 6px;text-align:right;font-size:10px;">Amount</th>
-      </tr></thead>
-      <tbody>${allRows.map((r,i)=>`<tr style="background:${i%2===0?'#fff':'#F5F9FF'};-webkit-print-color-adjust:exact;print-color-adjust:exact;">
-        <td style="padding:7px 6px;border-bottom:1px solid #E3F2FD;">${i+1}</td>
-        <td style="padding:7px 6px;border-bottom:1px solid #E3F2FD;">${formatDate(r.date)}</td>
-        <td style="padding:7px 6px;border-bottom:1px solid #E3F2FD;font-weight:600;">${r.desc}</td>
-        <td style="padding:7px 6px;border-bottom:1px solid #E3F2FD;"><span style="padding:2px 7px;border-radius:4px;font-size:9px;font-weight:700;background:${r.type==='Income'?'#E8F5E9':'#FFEBEE'};color:${r.type==='Income'?'#2E7D32':'#C62828'};-webkit-print-color-adjust:exact;print-color-adjust:exact;">${r.type}</span></td>
-        <td style="padding:7px 6px;border-bottom:1px solid #E3F2FD;text-align:right;font-weight:700;color:${r.type==='Income'?'#2E7D32':'#C62828'};">${r.type==='Income'?'+':'-'}Rs${fmt(r.amount)}</td>
-      </tr>`).join('')}</tbody>
-      <tfoot>
-        <tr style="background:#E8F5E9;-webkit-print-color-adjust:exact;print-color-adjust:exact;"><td colspan="4" style="padding:8px 6px;font-weight:800;color:#2E7D32;">✅ Total Income</td><td style="padding:8px 6px;text-align:right;font-weight:800;color:#2E7D32;">Rs${fmt(totalIn)}</td></tr>
-        <tr style="background:#FFEBEE;-webkit-print-color-adjust:exact;print-color-adjust:exact;"><td colspan="4" style="padding:8px 6px;font-weight:800;color:#C62828;">🔴 Total Expense</td><td style="padding:8px 6px;text-align:right;font-weight:800;color:#C62828;">Rs${fmt(totalEx)}</td></tr>
-        <tr style="background:#E3F2FD;-webkit-print-color-adjust:exact;print-color-adjust:exact;"><td colspan="4" style="padding:8px 6px;font-weight:800;color:#0D47A1;">⚖️ Net Balance</td><td style="padding:8px 6px;text-align:right;font-weight:800;color:#0D47A1;">Rs${fmt(balance)}</td></tr>
-      </tfoot></table>`;
+    const all=[...filteredIncome.map(r=>({...r,type:'income'})),...filteredExpense.map(r=>({...r,type:'expense'}))].sort(byDateDesc);
+    T(['#','Date','Detail','Type','Amount'],all.map((r,i)=>[i+1,fullDate(r.date),r.type==='income'?r.customer+(r.remarks?' — '+r.remarks:''):r.category+(r.paidTo?' (to '+r.paidTo+')':'')+(r.remarks?' — '+r.remarks:''),r.type==='income'?'Income':'Expense',(r.type==='income'?'+':'-')+R(r.amount)]),null,
+      {0:{cellWidth:8,halign:'center'},1:{cellWidth:22},2:{fontSize:8.5},3:{cellWidth:18,halign:'center'},4:{halign:'right',fontStyle:'bold',cellWidth:28}});
+    doc.autoTable({startY:y-6,body:[['Total Income',R(ti)],['Total Expense',R(te)],['Net Balance',R(ti-te)]],theme:'grid',margin:{left:110,right:10,top:30},styles:{fontSize:10,fontStyle:'bold',cellPadding:2.2},
+      columnStyles:{0:{fillColor:[232,240,250],textColor:PNAVY},1:{halign:'right'}},didParseCell:d=>{if(d.column.index===1)d.cell.styles.textColor=d.row.index===0?PGREEN:d.row.index===1?PRED:PNAVY;}});
   }
-  const pw=window.open('','_blank','width=900,height=700');
-  if(!pw){showToast('⚠️ Popup block hai — browser settings check karein');return;}
-  pw.document.write(`<!DOCTYPE html><html><head>
-<meta charset="UTF-8"><title>FGI — ${tabLabel}</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-@page{size:A4;margin:14mm 12mm 14mm 12mm}
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:Poppins,Arial,sans-serif;background:white;color:#0D1B2A}
-.page-header{margin-bottom:14px}
-table{width:100%;border-collapse:collapse}
-thead{display:table-header-group}tfoot{display:table-footer-group}tbody{display:table-row-group}
-@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.no-print{display:none!important}}
-.print-btn{display:block;margin:16px auto;padding:12px 36px;background:#1565C0;color:white;border:none;border-radius:8px;font-family:Poppins,Arial,sans-serif;font-size:15px;font-weight:700;cursor:pointer}
-.footer-note{text-align:center;font-size:9px;color:#9E9E9E;margin-top:10px;padding-top:8px;border-top:1px solid #EEE}
-</style></head><body>
-<button class="print-btn no-print" onclick="window.print()">🖨️ Print / Save as PDF</button>
-<div class="page-header">${pageHeader}</div>
-<div>${tableHTML}</div>
-<div class="footer-note">FGI Expense Manager v3 — Faisal Goraya Industry, Ali Pur Chattha — ${dateStr}</div>
-</body></html>`);
-  pw.document.close();pw.focus();
+  // header + footer har page par
+  const n=doc.internal.getNumberOfPages();
+  for(let i=1;i<=n;i++){doc.setPage(i);
+    doc.setFillColor(...PNAVY);doc.rect(0,0,210,24,'F');doc.setFillColor(33,150,243);doc.rect(0,24,210,1,'F');
+    doc.setFont('helvetica','bold');doc.setFontSize(16);doc.setTextColor(255);doc.text('FGI — '+title,10,11);
+    doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(210,228,250);doc.text('Faisal Goraya Industry  ·  Ali Pur Chattha',10,18);
+    doc.setFontSize(9);doc.text(range,200,11,{align:'right'});doc.text('Printed '+stamp(),200,18,{align:'right'});
+    doc.setFontSize(8);doc.setTextColor(130);doc.text('FGI Expense Manager '+APP_VER,10,290);doc.text('Page '+i+' of '+n,200,290,{align:'right'});}
+  const {f,t}=rptRange();const fn=('Expense_FGI_'+title.replace(/[^A-Za-z0-9]+/g,'_')+'_'+(f||t?(f?fullDate(f):'shuru')+'_to_'+(t?fullDate(t):stamp()):'Sab_'+stamp())).replace(/_+/g,'_');
+  return {doc,fname:fn+'.pdf',title:'📄 '+title};
+}
+function printReport(){
+  if(currentReportTab==='category'&&catSel&&!catList().length){showToast('⚠️ Is category ki koi entry nahi');return;}
+  if(!filteredIncome.length&&!filteredExpense.length){showToast('⚠️ Is filter mein koi entry nahi');return;}
+  try{const r=buildReportPDF();openPdfPv(r.doc.output('blob'),r.title,r.fname);}catch(e){showToast('❌ PDF nahi bani: '+e.message);}
+}
+let _pv=null,_pvZ=1,_pvPdf=null;
+function loadPdfJs(){return new Promise((res,rej)=>{if(window.pdfjsLib)return res(window.pdfjsLib);
+  const sc=document.createElement('script');sc.src='lib/pdf.min.js';
+  sc.onload=()=>{try{pdfjsLib.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js';res(pdfjsLib);}catch(e){rej(e);}};
+  sc.onerror=()=>rej(new Error('preview library load nahi hui'));document.head.appendChild(sc);});}
+async function openPdfPv(blob,title,fname){
+  _pv={blob,title,fname};_pvZ=1;_pvPdf=null;
+  document.getElementById('pv-title').textContent=title||'📄 PDF';document.getElementById('pv-sub').textContent=fname;document.getElementById('pv-z').textContent='100%';
+  document.getElementById('pv-pages').innerHTML='<div class="pv-load">⏳ Preview ban raha hai...</div>';document.getElementById('pdf-pv').style.display='flex';
+  try{const lib=await loadPdfJs();_pvPdf=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;
+    document.getElementById('pv-sub').textContent=fname+'  ·  '+_pvPdf.numPages+' page'+(_pvPdf.numPages>1?'s':'');await pvRender();}
+  catch(e){document.getElementById('pv-pages').innerHTML='<div class="pv-load">⚠️ Preview nahi ban saka ('+esc(e.message)+').<br>Neeche se Download / Share kar sakte hain.</div>';}
+}
+async function pvRender(){
+  if(!_pvPdf||!_pv)return;const box=document.getElementById('pv-pages');const pdf=_pvPdf;const tok=_pv;
+  const cw=Math.max(260,Math.min(box.clientWidth-16,1000))*_pvZ;const dpr=Math.min(3,Math.max(2,window.devicePixelRatio||1));
+  const cs=[];box.innerHTML='';for(let i=1;i<=pdf.numPages;i++){const c=document.createElement('canvas');c.className='pv-page';box.appendChild(c);cs.push(c);}
+  for(let i=1;i<=pdf.numPages;i++){if(_pv!==tok)return;
+    const pg=await pdf.getPage(i);const v1=pg.getViewport({scale:1});const vp=pg.getViewport({scale:Math.min(cw*dpr,3200)/v1.width});
+    const c=cs[i-1];c.width=Math.round(vp.width);c.height=Math.round(vp.height);c.style.width=cw+'px';c.style.height=Math.round(cw*v1.height/v1.width)+'px';
+    await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;}
+}
+function pvZoom(d){_pvZ=Math.max(1,Math.min(3,_pvZ+d*0.5));document.getElementById('pv-z').textContent=Math.round(_pvZ*100)+'%';pvRender();}
+function closePdfPv(){const e=document.getElementById('pdf-pv');if(e)e.style.display='none';const p=document.getElementById('pv-pages');if(p)p.innerHTML='';_pv=null;_pvPdf=null;}
+function pvAction(a){if(!_pv)return;_fpBlob=_pv.blob;_fpFilename=_pv.fname;_fpAfter=null;folderPickerAction(a);}
+// HD image = PDF ke pages ek lambi PNG mein (internet ke baghair)
+async function downloadReportImage(){
+  if(currentReportTab==='category'&&catSel&&!catList().length){showToast('⚠️ Is category ki koi entry nahi');return;}
+  if(!filteredIncome.length&&!filteredExpense.length){showToast('⚠️ Is filter mein koi entry nahi');return;}
+  const overlay=document.getElementById('img-dl-overlay');overlay.classList.add('show');
+  try{
+    const r=buildReportPDF();const lib=await loadPdfJs();const pdf=await lib.getDocument({data:new Uint8Array(await r.doc.output('blob').arrayBuffer())}).promise;
+    const W=1440;const cs=[];let H=0;
+    for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i);const v1=pg.getViewport({scale:1});const vp=pg.getViewport({scale:W/v1.width});
+      const c=document.createElement('canvas');c.width=W;c.height=Math.round(vp.height);await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;cs.push(c);H+=c.height+(i>1?16:0);}
+    const out=document.createElement('canvas');out.width=W;out.height=H;const x=out.getContext('2d');x.fillStyle='#d9dee5';x.fillRect(0,0,W,H);
+    let yy=0;cs.forEach((c,i)=>{if(i)yy+=16;x.drawImage(c,0,yy);yy+=c.height;});
+    const blob=await new Promise(res=>out.toBlob(res,'image/png'));overlay.classList.remove('show');
+    openFolderPicker('🖼️ Report Image','HD image download ya share karein',blob,r.fname.replace(/\.pdf$/,'.png'));
+  }catch(err){overlay.classList.remove('show');showToast('❌ Image error: '+err.message);}
 }
 
 // ============================================================
-//  EXPORT / IMPORT
+//  BILL PHOTO (sirf Expense par, optional, max 3) — app ke andar mehfooz
 // ============================================================
+const PH_MAX=3;let PHOTO_IDX={};let _phForm={keep:[],add:[],del:[],ctx:'new'};let _phView={list:[],i:0,title:''};
+function phTx(mode,fn){return new Promise((res,rej)=>{const tx=db.transaction('photos',mode);const st=tx.objectStore('photos');let out;try{out=fn(st);}catch(e){rej(e);return;}
+  tx.oncomplete=()=>res(out&&out.result!==undefined?out.result:out);tx.onerror=()=>rej(tx.error);});}
+async function phLoadIndex(){PHOTO_IDX={};try{await new Promise(res=>{const c=db.transaction('photos','readonly').objectStore('photos').index('exp').openKeyCursor();
+  c.onsuccess=e=>{const cur=e.target.result;if(!cur){res();return;}(PHOTO_IDX[cur.key]=PHOTO_IDX[cur.key]||[]).push(cur.primaryKey);cur.continue();};c.onerror=()=>res();});}catch(e){}}
+function phCount(id){return (PHOTO_IDX[id]||[]).length;}
+function phCompress(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file);const img=new Image();
+  img.onload=()=>{try{const M=1600;let w=img.naturalWidth,h=img.naturalHeight;const k=Math.min(1,M/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
+    const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);URL.revokeObjectURL(url);
+    c.toBlob(b=>{if(!b)return rej(new Error('photo convert nahi hui'));if(b.size>450000)c.toBlob(b2=>res(b2||b),'image/jpeg',0.6);else res(b);},'image/jpeg',0.75);}catch(e){rej(e);}};
+  img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('yeh photo khul nahi saki'));};img.src=url;});}
+function phBox(){return _phForm.ctx==='edit'?'editPhThumbs':'phThumbs';}
+function phReset(ctx){_phForm.add.forEach(a=>URL.revokeObjectURL(a.url));_phForm={keep:[],add:[],del:[],ctx:ctx||'new'};phRender();}
+function phPick(ctx){if(_phForm.ctx!==ctx)phReset(ctx);if(_phForm.keep.length+_phForm.add.length>=PH_MAX){showToast('⚠️ Zyada se zyada '+PH_MAX+' photos');return;}document.getElementById('phFile').click();}
+async function phPicked(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+  try{showToast('⏳ Photo tayyar ho rahi hai...');const b=await phCompress(f);_phForm.add.push({tid:'n'+Date.now(),blob:b,url:URL.createObjectURL(b)});phRender();showToast('📎 Photo lag gayi ('+Math.round(b.size/1024)+' KB)');}
+  catch(e){showToast('❌ '+e.message);}}
+async function phRender(){
+  ['phThumbs','editPhThumbs'].forEach(id=>{const b=document.getElementById(id);if(b&&id!==phBox())b.innerHTML='';});
+  const box=document.getElementById(phBox());if(!box)return;const items=[];
+  for(const id of _phForm.keep){let r=null;try{r=await phTx('readonly',st=>st.get(id));}catch(e){}if(r&&r.blob)items.push({k:id,url:URL.createObjectURL(r.blob),old:1});}
+  _phForm.add.forEach(a=>items.push({k:a.tid,url:a.url,old:0}));
+  box.innerHTML=items.map((it,i)=>'<div class="ph-th"><img src="'+it.url+'" onclick="phViewForm('+i+')"><button onclick="phRemove(\''+it.k+'\','+it.old+')">✕</button></div>').join('');box._items=items;
+}
+function phRemove(k,old){if(!confirm('Yeh photo hata dein?'))return;
+  if(old){_phForm.keep=_phForm.keep.filter(x=>x!==k);_phForm.del.push(k);}else{const a=_phForm.add.find(x=>x.tid===k);if(a)URL.revokeObjectURL(a.url);_phForm.add=_phForm.add.filter(x=>x.tid!==k);}phRender();}
+async function phCommit(expId){
+  if(!_phForm.add.length&&!_phForm.del.length){phReset(_phForm.ctx==='edit'?'new':_phForm.ctx);return;}
+  try{await phTx('readwrite',st=>{_phForm.del.forEach(id=>st.delete(id));_phForm.add.forEach((a,i)=>st.put({id:'ph_'+expId+'_'+Date.now().toString(36)+i,expId,created:new Date().toISOString(),blob:a.blob}));});}
+  catch(e){showToast('⚠️ Entry save hui, photo nahi: '+e.message);}
+  phReset('new');await phLoadIndex();
+}
+async function phDeleteFor(expId){const ids=PHOTO_IDX[expId]||[];if(!ids.length)return;try{await phTx('readwrite',st=>ids.forEach(i=>st.delete(i)));}catch(e){}delete PHOTO_IDX[expId];}
+function phShow(){const v=_phView;const it=v.list[v.i];if(!it)return;const img=document.getElementById('phv-img');img.classList.remove('zoom');img.src=it.url;
+  document.getElementById('phv-title').textContent=v.title;document.getElementById('phv-sub').textContent='Photo '+(v.i+1)+' / '+v.list.length+'  ·  tap = zoom';
+  document.getElementById('phv-prev').disabled=v.i<=0;document.getElementById('phv-next').disabled=v.i>=v.list.length-1;document.getElementById('ph-viewer').style.display='flex';}
+function phStep(d){const v=_phView;v.i=Math.max(0,Math.min(v.list.length-1,v.i+d));phShow();}
+function phClose(){const e=document.getElementById('ph-viewer');if(e)e.style.display='none';_phView.list.forEach(x=>{if(x.own)URL.revokeObjectURL(x.url);});_phView={list:[],i:0,title:''};}
+async function phViewExpense(id){const list=[];for(const pid of (PHOTO_IDX[id]||[])){try{const r=await phTx('readonly',st=>st.get(pid));if(r&&r.blob)list.push({url:URL.createObjectURL(r.blob),own:1});}catch(e){}}
+  if(!list.length){showToast('ℹ️ Koi photo nahi');return;}const e=_exp.find(x=>x.id===id);_phView={list,i:0,title:'📎 '+(e?e.category+' — Rs '+fmt(e.amount):'Bill photo')};phShow();}
+function phViewForm(i){const items=(document.getElementById(phBox())._items)||[];if(!items.length)return;_phView={list:items.map(x=>({url:x.url,own:0})),i,title:'📎 Bill photo'};phShow();}
+function blobToDataURL(b){return new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=()=>rej(f.error);f.readAsDataURL(b);});}
+
+// ============================================================
+//  BACKUP / IMPORT (mehfooz)
+// ============================================================
+async function snapshot(){
+  const income=await dbGetAll('income'),expense=await dbGetAll('expense'),cats=await getSetting('categories'),incCats=await getSetting('inc_categories');
+  let photos=[];try{const recs=await phTx('readonly',st=>st.getAll());for(const r of recs||[])if(r&&r.blob)photos.push({id:r.id,expId:r.expId,created:r.created,data:await blobToDataURL(r.blob)});}catch(e){}
+  return {income,expense,categories:cats,inc_categories:incCats,photos,exportedAt:new Date().toISOString(),version:'4.0',app:'FGI Expense Manager'};
+}
 async function exportData(){
-  const income=await dbGetAll('income');const expense=await dbGetAll('expense');const cats=await getSetting('categories');
-  const data={income,expense,categories:cats,exportedAt:new Date().toISOString(),version:'3.0'};
+  const data=await snapshot();
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
-  const now=new Date();
-  const fname=`FGI_Expense_Backup_${String(now.getDate()).padStart(2,'0')}-${String(now.getMonth()+1).padStart(2,'0')}-${now.getFullYear()}.json`;
-  openFolderPicker('💾 Backup Kahan Save?','JSON backup file save karein',blob,fname);
+  const fname='Expense_FGI_Backup_'+stamp()+'.json';
+  openFolderPicker('💾 Backup Kahan Save?',fname+'  ·  '+data.income.length+' income, '+data.expense.length+' expense'+(data.photos.length?', '+data.photos.length+' photos':''),blob,fname,
+    async()=>{await setSetting('last_backup',new Date().toISOString());renderBackupWarn();updateBackupInfo();});
+}
+async function writeAll(data){
+  // ek hi transaction: purana mitao + naya daalo. Kuch ghalat hua to purana data waisa hi rahe ga.
+  const phRecs=[];if(Array.isArray(data.photos))for(const x of data.photos){try{const b=await (await fetch(x.data)).blob();phRecs.push({id:x.id,expId:x.expId,created:x.created||'',blob:b});}catch(e){}}
+  await dbAtomic(['income','expense','settings','photos'],tx=>{
+    const si=tx.objectStore('income'),se=tx.objectStore('expense'),ss=tx.objectStore('settings'),sp=tx.objectStore('photos');
+    si.clear();se.clear();(data.income||[]).forEach(r=>si.put(r));(data.expense||[]).forEach(r=>se.put(r));
+    if(data.categories)ss.put({key:'categories',value:typeof data.categories==='string'?data.categories:JSON.stringify(data.categories)});
+    if(data.inc_categories)ss.put({key:'inc_categories',value:typeof data.inc_categories==='string'?data.inc_categories:JSON.stringify(data.inc_categories)});
+    if(Array.isArray(data.photos)){sp.clear();phRecs.forEach(r=>sp.put(r));}
+  });
 }
 async function importData(e){
-  const file=e.target.files[0];if(!file)return;
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  let data;try{data=JSON.parse(await file.text());}catch(err){showToast('❌ Yeh backup file sahi nahi');return;}
+  if(!data||!Array.isArray(data.income)||!Array.isArray(data.expense)){showToast('❌ Yeh FGI Expense ka backup nahi lagta');return;}
+  const cur=await snapshot();
+  const msg=`📥 Backup import karein?\n\nFile: ${file.name}\nIs file mein: ${data.income.length} income + ${data.expense.length} expense${data.exportedAt?'\nBackup ki tareekh: '+fullDate(String(data.exportedAt).slice(0,10)):''}\n\nAbhi app mein: ${cur.income.length} income + ${cur.expense.length} expense\n\n⚠️ App ka abhi wala data is file se BADAL jaye ga. (Abhi wala data "Import se pehle ka data wapas" button ke liye mehfooz rakha ja raha hai.)`;
+  if(!confirm(msg))return;
   try{
-    const text=await file.text();const data=JSON.parse(text);
-    if(data.income){await dbClear('income');for(const r of data.income)await dbAdd('income',r);}
-    if(data.expense){await dbClear('expense');for(const r of data.expense)await dbAdd('expense',r);}
-    if(data.categories)await setSetting('categories',data.categories);
-    await loadCategories();await updateHeader();await loadRecent();
-    const msg=document.getElementById('importMsg');
-    if(msg){msg.style.color='var(--green)';msg.textContent='✅ Import successful!';}
+    await setSetting('backup_before_import',JSON.stringify(cur));await setSetting('backup_before_import_at',new Date().toISOString());
+    await writeAll(data);await loadCategories();await refreshAll();updateBackupInfo();
+    const m=document.getElementById('importMsg');if(m){m.style.color='var(--green)';m.textContent='✅ Import: '+data.income.length+' income + '+data.expense.length+' expense';}
     showToast('✅ Data import ho gaya!');
-  }catch(err){showToast('❌ Import error!');}
-  e.target.value='';
+  }catch(err){showToast('❌ Import nahi hua — purana data waisa hi hai ('+err.message+')');}
+}
+async function undoImport(){
+  const raw=await getSetting('backup_before_import');if(!raw){showToast('ℹ️ Koi pichla data mehfooz nahi');return;}
+  let d;try{d=JSON.parse(raw);}catch(e){showToast('❌ Pichla data parha nahi ja saka');return;}
+  const at=await getSetting('backup_before_import_at');
+  if(!confirm(`↩️ Import se pehle wala data wapas laayein?\n\n(${fullDate(String(at||'').slice(0,10))}) — ${d.income.length} income + ${d.expense.length} expense\n\nAbhi wala data is se badal jaye ga.`))return;
+  try{await writeAll(d);await loadCategories();await refreshAll();showToast('✅ Pichla data wapas aa gaya');}catch(e){showToast('❌ '+e.message);}
+}
+async function updateBackupInfo(){
+  const el=document.getElementById('backupInfo');if(!el)return;const last=await getSetting('last_backup');const bi=await getSetting('backup_before_import_at');
+  el.innerHTML=(last?'Aakhri backup: <b>'+new Date(last).toLocaleString('en-PK',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+'</b>':'⚠️ Abhi tak backup nahi liya')+
+    (bi?'<br><span style="cursor:pointer;color:var(--orange);font-weight:700;text-decoration:underline" onclick="undoImport()">↩️ Import se pehle ka data wapas ('+fullDate(String(bi).slice(0,10))+')</span>':'');
 }
 
 // ============================================================
-//  CLEAR DATA
+//  CLEAR DATA — PIN ke saath, aur pehle backup copy
 // ============================================================
-function confirmClearData(){
-  document.getElementById('confirmTitle').textContent='⚠️ Sab Data Delete Karein?';
-  document.getElementById('confirmMsg').textContent='Yeh action wapas nahi hoga.';
-  document.getElementById('confirmOkBtn').textContent='Delete All';
-  document.getElementById('confirmOkBtn').onclick=async()=>{
-    await dbClear('income');await dbClear('expense');
-    closeModal('modalConfirm');
-    await updateHeader();await loadRecent();
-    showToast('🗑️ Sab data delete ho gaya');
-  };
-  openModal('modalConfirm');
+function confirmClearData(){document.getElementById('clearPin').value='';document.getElementById('clearErr').textContent='';openModal('modalClear');}
+async function doClearData(){
+  const pin=document.getElementById('clearPin').value;if(pin!==await getPin()){document.getElementById('clearErr').textContent='❌ PIN galat hai';return;}
+  const cur=await snapshot();await setSetting('backup_before_import',JSON.stringify(cur));await setSetting('backup_before_import_at',new Date().toISOString());
+  await dbAtomic(['income','expense','photos'],tx=>{tx.objectStore('income').clear();tx.objectStore('expense').clear();tx.objectStore('photos').clear();});
+  closeModal('modalClear');await refreshAll();updateBackupInfo();
+  showToast('🗑️ Sab data delete — galti ho to Settings se "wapas" kar sakte hain');
 }
 
 // ============================================================
 //  DELETE / EDIT
 // ============================================================
 function deleteEntry(type,id){
+  const r=(type==='income'?_inc:_exp).find(x=>x.id===id);
   document.getElementById('confirmTitle').textContent='🗑️ Entry Delete?';
-  document.getElementById('confirmMsg').textContent='Yeh entry permanently delete ho jayegi.';
+  document.getElementById('confirmMsg').textContent=r?`${fullDate(r.date)} · ${type==='income'?r.customer:r.category} · Rs ${fmt(r.amount)}${type==='expense'&&phCount(id)?' (photo bhi delete hogi)':''}`:'Yeh entry delete ho jayegi.';
   document.getElementById('confirmOkBtn').textContent='Delete';
   document.getElementById('confirmOkBtn').onclick=async()=>{
-    await dbDelete(type,id);closeModal('modalConfirm');
-    await updateHeader();await loadRecent();await loadReport();
-    showToast('🗑️ Entry delete ho gayi!');
-  };
-  openModal('modalConfirm');
+    await dbDelete(type,id);if(type==='expense')await phDeleteFor(id);closeModal('modalConfirm');closeModal('modalEditEntry');await refreshAll();await loadReport();showToast('🗑️ Entry delete ho gayi!');
+  };openModal('modalConfirm');
 }
 async function editEntry(type,id){
   const r=await dbGet(type,id);if(!r)return;
   document.getElementById('editEntryId').value=id;document.getElementById('editEntryType').value=type;
-  const today=new Date().toISOString().split('T')[0];
-  document.getElementById('editDate').value=r.date;document.getElementById('editDate').max=today;
+  document.getElementById('editDate').value=r.date;document.getElementById('editDate').max=todayStr();
   document.getElementById('editAmount').value=r.amount;document.getElementById('editRemarks').value=r.remarks||'';
-  if(type==='income'){
-    document.getElementById('editModalTitle').textContent='✏️ Income Edit';
-    document.getElementById('editCustomerGroup').style.display='block';
-    document.getElementById('editCategoryGroup').style.display='none';
-    document.getElementById('editMethodGroup').style.display='block';
-    document.getElementById('editCustomer').value=r.customer;
-    document.querySelectorAll('#editPaymentChips .chip').forEach(c=>c.classList.toggle('selected',c.textContent.trim()===r.method));
-  }else{
-    document.getElementById('editModalTitle').textContent='✏️ Expense Edit';
-    document.getElementById('editCustomerGroup').style.display='none';
-    document.getElementById('editCategoryGroup').style.display='block';
-    document.getElementById('editMethodGroup').style.display='none';
-    const sel=document.getElementById('editCategory');sel.innerHTML='';
-    categories.forEach(c=>{const opt=document.createElement('option');opt.value=c;opt.textContent=c;if(c===r.category)opt.selected=true;sel.appendChild(opt)});
+  const isInc=type==='income';
+  document.getElementById('editModalTitle').textContent=isInc?'✏️ Income Edit':'✏️ Expense Edit';
+  document.getElementById('editCustomerGroup').style.display=isInc?'block':'none';
+  document.getElementById('editCategoryGroup').style.display=isInc?'none':'block';
+  document.getElementById('editPaidToGroup').style.display=isInc?'none':'block';
+  document.getElementById('editPhotoGroup').style.display=isInc?'none':'block';
+  document.getElementById('editIncCatGroup').style.display=isInc?'block':'none';
+  if(isInc){document.getElementById('editCustomer').value=r.customer;
+    const opts=incCategories.slice();if(r.category&&!opts.includes(r.category))opts.unshift(r.category);
+    const s2=document.getElementById('editIncCategory');s2.innerHTML='<option value="">-- Bina category --</option>'+opts.map(c=>'<option value="'+esc(c)+'">'+esc(c)+(incCategories.includes(c)?'':' (purani)')+'</option>').join('');s2.value=r.category||'';}
+  else{
+    // purani entry ki category list se hata di gayi ho to bhi wahi rahe (pehle khud "Petrol" ban jati thi)
+    const opts=categories.slice();if(r.category&&!opts.includes(r.category))opts.unshift(r.category);
+    const sel=document.getElementById('editCategory');sel.innerHTML=opts.map(c=>'<option value="'+esc(c)+'">'+esc(c)+(categories.includes(c)?'':' (purani)')+'</option>').join('');sel.value=r.category;
+    document.getElementById('editPaidTo').value=r.paidTo||'';
+    phReset('edit');_phForm.keep=(PHOTO_IDX[id]||[]).slice();phRender();
   }
+  setChip('editPaymentChips',r.method||'');   // method waisa hi rahe; purani expense mein method nahi tha to khali
   openModal('modalEditEntry');
 }
 async function saveEditEntry(){
-  const id=parseInt(document.getElementById('editEntryId').value);
-  const type=document.getElementById('editEntryType').value;
-  const date=document.getElementById('editDate').value;
-  const amount=parseFloat(document.getElementById('editAmount').value);
-  const remarks=document.getElementById('editRemarks').value.trim();
-  const today=new Date().toISOString().split('T')[0];
+  const id=parseInt(document.getElementById('editEntryId').value);const type=document.getElementById('editEntryType').value;
+  const date=document.getElementById('editDate').value;const amount=parseFloat(document.getElementById('editAmount').value);const remarks=document.getElementById('editRemarks').value.trim();
   if(!date||isNaN(amount)||amount<=0){showToast('⚠️ Date aur Amount zaroori!');return;}
-  if(date>today){showToast('⚠️ Future date nahi!');return;}
-  const original=await dbGet(type,id);let updated;
-  if(type==='income'){
-    const customer=document.getElementById('editCustomer').value.trim();
-    const method=document.querySelector('#editPaymentChips .chip.selected')?.textContent.trim()||'Cash';
-    if(!customer){showToast('⚠️ Customer naam zaroori!');return;}
-    updated={...original,date,customer,amount,method,remarks};
-  }else{
-    const category=document.getElementById('editCategory').value;
-    if(!category){showToast('⚠️ Category select karein!');return;}
-    updated={...original,date,amount,category,remarks};
-  }
-  await dbPut(type,updated);closeModal('modalEditEntry');
-  await updateHeader();await loadRecent();await loadReport();
-  showToast('✅ Entry update ho gayi!');
+  if(date>todayStr()){showToast('⚠️ Future date nahi!');return;}
+  const original=await dbGet(type,id);const method=chipVal('editPaymentChips',original.method||'');let updated;
+  if(type==='income'){const customer=document.getElementById('editCustomer').value.trim();if(!customer){showToast('⚠️ Customer naam zaroori!');return;}
+    updated={...original,date,customer,amount,method:method||original.method||'',remarks,category:document.getElementById('editIncCategory').value};}
+  else{const category=document.getElementById('editCategory').value;if(!category){showToast('⚠️ Category select karein!');return;}
+    updated={...original,date,amount,category,remarks,paidTo:document.getElementById('editPaidTo').value.trim()};if(method)updated.method=method;}
+  if(dupKey(type,updated)!==dupKey(type,original)&&!dupConfirm(type,updated,await dbGetAll(type),id))return;
+  await dbPut(type,updated);if(type==='expense')await phCommit(id);
+  closeModal('modalEditEntry');await refreshAll();await loadReport();showToast('✅ Entry update ho gayi!');
 }
 
 // ============================================================
-//  NAVIGATION
+//  NAVIGATION / MODALS / TOAST
 // ============================================================
 function switchPage(pageId,navBtn){
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  document.getElementById(pageId).classList.add('active');
-  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
-  if(navBtn)navBtn.classList.add('active');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(pageId).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));if(navBtn)navBtn.classList.add('active');
   if(pageId==='pageReport')loadReport();
-  if(pageId==='pageSettings'){updateSQStatus();}
-  window.scrollTo(0,0);
+  if(pageId==='pageSettings'){updateSQStatus();updateBackupInfo();}
+  if(pageId==='pageExpense'&&_phForm.ctx!=='new')phReset('new');
+  setTodayMax();window.scrollTo(0,0);
 }
 function openModal(id){document.getElementById(id).classList.add('open');}
-function closeModal(id){document.getElementById(id).classList.remove('open');}
-
-// ============================================================
-//  TOAST
-// ============================================================
+function closeModal(id){document.getElementById(id).classList.remove('open');if(id==='modalEditEntry'&&_phForm.ctx==='edit')phReset('new');}
 let toastTimer;
-function showToast(msg){
-  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
-  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2800);
-}
-
-// ============================================================
-//  UTILS
-// ============================================================
-function fmt(n){if(isNaN(n))return'0';return n.toLocaleString('en-PK',{minimumFractionDigits:0,maximumFractionDigits:0});}
-function formatDate(dateStr){if(!dateStr)return'—';const[y,m,d]=dateStr.split('-');return`${d}/${m}/${y.slice(2)}`;}
-function setTodayDates(){
-  const today=new Date().toISOString().split('T')[0];
-  document.getElementById('incDate').value=today;document.getElementById('incDate').max=today;
-  document.getElementById('expDate').value=today;document.getElementById('expDate').max=today;
-  const d=new Date();document.getElementById('headerDate').textContent=d.toLocaleDateString('en-PK',{day:'numeric',month:'long',year:'numeric'});
-}
+function showToast(msg,ms){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),ms||2800);}
 
 // ============================================================
 //  INIT
 // ============================================================
+function setTodayMax(){const t=todayStr();['incDate','expDate','editDate'].forEach(id=>{const e=document.getElementById(id);if(e)e.max=t;});}
+function setTodayDates(){
+  const t=todayStr();document.getElementById('incDate').value=t;document.getElementById('expDate').value=t;setTodayMax();
+  document.getElementById('headerDate').textContent=new Date().toLocaleDateString('en-PK',{day:'numeric',month:'long',year:'numeric'});
+}
 async function loadApp(){
-  setTodayDates();
-  await loadCategories();
-  await updateHeader();
-  await loadRecent();
-  await updateSQStatus();
-  const today=new Date().toISOString().split('T')[0];
-  document.getElementById('filterTo').value=today;
+  setTodayDates();await loadCategories();await refreshAll();await updateSQStatus();
+  rptPreset('month');
+  const h=location.hash;if(h==='#income')switchPage('pageIncome',document.getElementById('navIncome'));else if(h==='#expense')switchPage('pageExpense',document.getElementById('navExpense'));
 }
+// din badal jaye (app raat bhar khuli rahe) to aaj ki tareekh update
+setInterval(()=>{if(window._appLoaded){const t=todayStr();if(document.getElementById('incDate').max!==t){setTodayDates();renderMonthCard();}}},60000);
 
-(async()=>{await initDB();})();
+const DBREADY=initDB();
+document.querySelectorAll('.modal-overlay').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m)closeModal(m.id);});});
+(function(){const bar=document.getElementById('offline-bar');function upd(){bar.style.display=navigator.onLine?'none':'block';}
+  window.addEventListener('online',upd);window.addEventListener('offline',upd);upd();})();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(e=>console.log('SW error:',e));});}
 
-document.querySelectorAll('.modal-overlay').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');});});
-
-(function(){
-  const bar=document.getElementById('offline-bar');
-  function upd(){bar.style.display=navigator.onLine?'none':'block';}
-  window.addEventListener('online',upd);window.addEventListener('offline',upd);upd();
-})();
-
-if('serviceWorker' in navigator){
-  window.addEventListener('load',()=>{
-    navigator.serviceWorker.register('./sw.js').catch(e=>console.log('SW error:',e));
-  });
-}
 </script>
 </body>
 </html>

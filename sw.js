@@ -1,66 +1,31 @@
-const CACHE_NAME = 'fgi-expense-v4';
+// FGI Expense Manager v4.1 — Service Worker (100% offline, koi CDN nahi)
+const CACHE_NAME = 'fgi-expense-v6';
 const ASSETS = [
-  './',
-  './index.html',
-  './manifest.json',
-  'https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap',
-  'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'
+  './', './index.html', './manifest.json',
+  './icon-192x192.png', './icon-512x512.png', './apple-touch-icon.png', './icon.svg',
+  './fonts/fonts.css',
+  './fonts/poppins-latin-400-normal.woff2', './fonts/poppins-latin-500-normal.woff2', './fonts/poppins-latin-600-normal.woff2',
+  './fonts/poppins-latin-700-normal.woff2', './fonts/poppins-latin-800-normal.woff2',
+  './lib/jspdf.umd.min.js', './lib/jspdf.plugin.autotable.min.js', './lib/html2canvas.min.js',
+  './lib/pdf.min.js', './lib/pdf.worker.min.js'
 ];
-// ============ INSTALL ============
-self.addEventListener('install', event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => {
-      return cache.addAll(ASSETS).catch(err => {
-        console.log('SW: Some assets failed to cache', err);
-      });
-    })
-  );
-  self.skipWaiting();
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
-// ============ ACTIVATE ============
-self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys().then(keys => {
-      return Promise.all(
-        keys
-          .filter(key => key !== CACHE_NAME)
-          .map(key => caches.delete(key))
-      );
-    })
-  );
-  self.clients.claim();
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
-// ============ FETCH ============
-self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return;
-  event.respondWith(
-    caches.match(event.request).then(cached => {
-      if (cached) {
-        fetch(event.request)
-          .then(response => {
-            if (response && response.status === 200) {
-              caches.open(CACHE_NAME).then(cache => {
-                cache.put(event.request, response);
-              });
-            }
-          })
-          .catch(() => {});
-        return cached;
-      }
-      return fetch(event.request)
-        .then(response => {
-          if (!response || response.status !== 200) return response;
-          const cloned = response.clone();
-          caches.open(CACHE_NAME).then(cache => {
-            cache.put(event.request, cloned);
-          });
-          return response;
-        })
-        .catch(() => {
-          if (event.request.headers.get('accept')?.includes('text/html')) {
-            return caches.match('./index.html');
-          }
-        });
-    })
-  );
+// App page: pehle network (naya version foran), internet na ho to cache. Baqi files: cache pehle.
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  if (req.mode === 'navigate') {
+    e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(CACHE_NAME).then(x => x.put('./index.html', c)); return r; })
+      .catch(() => caches.match('./index.html')));
+    return;
+  }
+  e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(r => {
+    if (r && r.status === 200 && new URL(req.url).origin === location.origin) { const c = r.clone(); caches.open(CACHE_NAME).then(x => x.put(req, c)); }
+    return r;
+  })));
 });

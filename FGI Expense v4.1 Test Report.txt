@@ -1,0 +1,93 @@
+FGI EXPENSE MANAGER v4.1 — TEST REPORT (naya hissa)
+==================================================
+Tareekh: 30-11-2026 | Aap ka 30-11 ka backup (56 income + 98 expense) load kar ke.
+
+v4.1 MEIN NAYA
+1) Income ki bhi optional category (Sale / Maal, Advance, Loan wapsi, Adjust, Other + apni nayi).
+2) Report > Category: Expense aur Income dono ki categories. Kisi category par TAP = us ki
+   saari entries (tareekh ke saath) + sirf usi ki PDF / HD Image. Nayi category khud report mein.
+3) Dobara entry: same din + same raqam + same naam (income: customer, expense: category)
+   par alert — pehle wali har entry ka waqt + remarks, aur "yeh 2nd / 3rd dafa hogi".
+   Aap chahein to phir bhi save. List mein nishan: "1st / 3", "2nd dafa / 3", "3rd dafa / 3".
+
+NATIJA: 18 / 18 PASS
+K1  PASS  Asal data ki dobara entries pehchani gayi (Kashif Mughal 06-09 Rs 20,000)
+K2  PASS  1st dafa: koi alert nahi; 2nd par alert "2nd dafa hogi"
+K3  PASS  3rd par alert: pehli 2 entries ki tafseel + "3rd dafa hogi"
+K4  PASS  Cancel dabaya → 4th save nahi hui
+K5  PASS  Recent list par "2nd dafa / 3" "3rd dafa / 3" nishan
+C1  PASS  Income form mein optional category (Sale / Maal, Advance, Loan wapsi, Adjust, Other)
+C2  PASS  Nayi income category "Scrap sale" ke saath save
+C3  PASS  Category ke baghair bhi income save (optional)
+C4  PASS  Category tab: Expense categories + Income categories (nayi "Scrap sale" khud aayi)
+C5  PASS  "Abu g" par tap: November ki 6+3 entries, total Rs 210,900
+C6  PASS  Upar Expense total bhi sirf Abu g ka
+C7  PASS  Sirf Abu g ki PDF: Expense_FGI_Category_Abu_g_01-11-2026_to_30-11-2026.pdf
+C8  PASS  Wapas "Sab categories"
+C9  PASS  Income category par tap → Scrap sale ki income
+C10 PASS  Edit se income category badli
+C11 PASS  Backup mein income categories bhi
+C12 PASS  Purane data ke total waise hi
+C13 PASS  Koi JavaScript error nahi
+
+Aap ke data mein pehle se "same din + same raqam + same naam" wali entries (nishan lagega):
+  • Income 06-09-2026 Kashif Mughal Rs 20,000 — 2 dafa
+  • Expense 24-09-2026 Carkhana Exp Rs 10,000 — 2 dafa ("Hafiz cnc" aur "Rana faisal kharcha" —
+    remarks alag hain, shayad dono sahi hain)
+
+v4 ke 38 tests dobara chalaye — sab PASS:
+
+FGI EXPENSE MANAGER v4 — TEST REPORT
+====================================
+Tareekh: 30-11-2026
+Tareeqa: asal app headless Google Chrome (phone size 400px, Pakistan time) mein chalayi,
+aap ka backup "FGI_Expense_Backup_30-11-2026.json" (56 income + 98 expense) import kar ke.
+
+NATIJA: 38 / 38 PASS
+
+L0  PASS  PIN 1234 se app khulti hai
+I1  PASS  Import se pehle confirm (file + counts)
+I2  PASS  Asal data: 56 income Rs 5,186,234 + 98 expense Rs 5,186,234 — sab aa gaya
+L1  PASS  Lock button par tap ab button tak pahunchta hai
+L2  PASS  Lock button dabane se app lock
+L3  PASS  Galat PIN par nahi khulti
+L4  PASS  Lock screen se PIN change: ghalat purana PIN → mana
+L5  PASS  Sahi purana PIN → naya PIN 4321 save
+L6  PASS  Naye PIN se app khuli
+S1  PASS  Secret jawab ka sirf ek harf ("a") → mana
+S2  PASS  Poora jawab (chhote/bare harf, spaces farq nahi) → naya PIN
+D1  PASS  Dashboard "Is Mahine" card + category wise
+D2  PASS  Backup yaad dahani dikhti hai (abhi tak backup nahi)
+T1  PASS  Raat 1:30 baje bhi aaj ki tareekh sahi (pehle UTC se kal aati thi)
+E1  PASS  Category list se hati ho to bhi edit mein wahi ("Abu g")
+E2  PASS  Save ke baad category "Abu g" hi rahi, method khali nahi bana
+E3  PASS  Income edit: method "📱 Online" waisa hi
+N1  PASS  Naya kharcha: method Online + Kis ko diya + 1 photo
+N2  PASS  Wahi din/raqam/category dobara → pehle poochta hai
+N3  PASS  Customer naam ki suggestions (30 naam)
+R1  PASS  Pichla mahina (Oct): Income Rs 1,214,300, Expense Rs 1,259,300 (edit test ke ilawa)
+R2  PASS  Category wise report (Abu g, Carkhana Exp, ...)
+R3  PASS  Search "zulfiqar" → 5 kharche
+P1  PASS  PDF pehle preview mein (offline library)
+P2  PASS  File ka naam "Expense_FGI_..." se shuru
+P3  PASS  Preview se Download: Expense_FGI_Combined_Report_01-11-2026_to_30-11-2026.pdf
+P4  PASS  HD Image bani (internet ke baghair)
+B1  PASS  Backup file: Expense_FGI_Backup_30-11-2026.json
+B2  PASS  Backup mein 56 income + 99 expense (1 naya test) + 1 photo
+B3  PASS  Backup ke baad yaad dahani hat gayi
+C1  PASS  Clear All: ghalat PIN → kuch delete nahi
+C2  PASS  Sahi PIN → sab clear
+C3  PASS  "Wapas" button se saara data wapas (photo bhi)
+C4  PASS  Ghalat file import → data waisa hi
+Z1  PASS  Reload ke baad sab mehfooz
+Z2  PASS  5 min background ke baad wapas → khud lock
+Z3  PASS  App language en + translate band
+Z4  PASS  Koi JavaScript error nahi
+
+ASAL DATA KI JANCH
+- 56 income (Rs 5,186,234) aur 98 expense (Rs 5,186,234) — sab bilkul waise hi aaye.
+- November: Income Rs 1,435,514 · Expense Rs 1,390,514 · Bachat Rs 45,000
+- October:  Income Rs 1,214,300 · Expense Rs 1,259,300
+- Shayad dobara darj (check kar lein, app ne kuch nahi badla):
+    • Income 06-09-2026 Kashif Mughal Rs 20,000 — do dafa (ek hi din)
+    • Expense "Zulfiqar tarandia" Rs 70,000 — 15-10 aur 16-10 dono din
